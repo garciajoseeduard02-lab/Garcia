@@ -492,9 +492,9 @@ function initLightbox() {
     });
   }
 
-  // Direct Asset Launcher Buttons
+  // Direct Asset Launcher Cards (Double-Click to Pop-Up)
   document.querySelectorAll('[data-popup-trigger]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('dblclick', (e) => {
       e.preventDefault();
       e.stopPropagation();
       const targetMode = btn.getAttribute('data-popup-trigger') || '3d';
@@ -513,33 +513,41 @@ function initLightbox() {
     });
   }
 
-  // Pressing the 2D Image Viewport (image project.png) opens Pop-Up Window
-  const viewport2D = document.getElementById('viewport-2d');
-  if (viewport2D) {
-    viewport2D.addEventListener('click', (e) => {
-      if (e.target.closest('#artwork-moving-widget') || e.target.closest('.artwork-view-switcher') || e.target.closest('.fullscreen-exit-btn')) return;
+  // Double-Clicking the Side Preview (image project.png) opens Pop-Up Window
+  const sideImagePreview = document.getElementById('side-image-preview');
+  if (sideImagePreview) {
+    sideImagePreview.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       openMediaPopup('2d');
     });
   }
 
-  // Pressing (tap without drag) on the 3D Model (Project.glb) opens Pop-Up Window
-  const stageModelViewer = document.getElementById('artwork-model-viewer');
-  if (stageModelViewer) {
-    let downX = 0;
-    let downY = 0;
-    let downTime = 0;
-    stageModelViewer.addEventListener('pointerdown', (e) => {
-      downX = e.clientX;
-      downY = e.clientY;
-      downTime = performance.now();
+  // Double-Clicking the 2D Image Viewport (image project.png) opens Pop-Up Window
+  const viewport2D = document.getElementById('viewport-2d');
+  if (viewport2D) {
+    viewport2D.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.artwork-view-switcher') || e.target.closest('.fullscreen-exit-btn')) return;
+      e.preventDefault();
+      openMediaPopup('2d');
     });
-    stageModelViewer.addEventListener('pointerup', (e) => {
-      if (e.button !== 0) return;
-      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
-      const elapsed = performance.now() - downTime;
-      if (dist < 6 && elapsed < 350) {
-        openMediaPopup('3d');
-      }
+  }
+
+  // Double-Clicking the 3D Model (Project.glb) opens Pop-Up Window
+  const stageModelViewer = document.getElementById('artwork-model-viewer');
+  const viewport3D = document.getElementById('viewport-3d');
+  if (stageModelViewer) {
+    stageModelViewer.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openMediaPopup('3d');
+    });
+  }
+  if (viewport3D) {
+    viewport3D.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.model-ctrl-pills') || e.target.closest('.artwork-view-switcher') || e.target.closest('.fullscreen-exit-btn')) return;
+      e.preventDefault();
+      openMediaPopup('3d');
     });
   }
 
@@ -734,35 +742,31 @@ function init3DViewer() {
 }
 
 /* ==========================================================================
-   10. INTERACTIVE MOVING WIDGET WITH FULLSCREEN & 3D/2D SWITCHER
+   10. SIDE-DOCKED 3D WIDGET WITH FULLSCREEN & 3D/2D SWITCHER
    ========================================================================== */
 function initArtworkWidget() {
   const container = document.getElementById('artwork-stage-container');
+  const mainStage = container ? container.querySelector('.artwork-main-stage') : null;
   const widget = document.getElementById('artwork-moving-widget');
   const telemetry = document.getElementById('widget-telemetry-text');
   const fullscreenBtn = document.getElementById('widget-fullscreen-btn');
   const cardFullscreenTrigger = document.getElementById('card-fullscreen-trigger');
   const fullscreenExitBtn = document.getElementById('fullscreen-exit-btn');
   const orbitToggle = document.getElementById('widget-orbit-toggle');
-  const speedToggle = document.getElementById('widget-speed-toggle');
   const viewToggle = document.getElementById('widget-view-toggle');
   const stageTag = document.getElementById('widget-stage-tag');
   const reticle = document.getElementById('artwork-reticle');
   const reticleCoord = document.getElementById('reticle-coord');
-  const radarBeam = document.getElementById('widget-radar-beam');
-  
+
   const viewport3D = document.getElementById('viewport-3d');
   const viewport2D = document.getElementById('viewport-2d');
   const tabBtns = document.querySelectorAll('.view-tab-btn');
   const modelViewer = document.getElementById('artwork-model-viewer');
+  const rotateBtn = document.getElementById('toggle-rotate-btn');
 
   if (!container || !widget) return;
 
   let currentView = '3d';
-  let isOrbiting = true;
-  let speedMultiplier = 1.0;
-  let angle = 0.8; // radians
-  let targetAngle = null;
 
   // View Switcher Function
   function setView(view) {
@@ -772,12 +776,14 @@ function initArtworkWidget() {
       if (viewport2D) viewport2D.classList.remove('active');
       tabBtns.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-target-view') === '3d'));
       if (stageTag) stageTag.textContent = '✦ 3D OBJECT WIDGET';
+      if (telemetry) telemetry.textContent = 'DOCK: SIDE RAIL // LIVE 3D';
       if (reticleCoord) reticleCoord.textContent = 'TARGET: [3D OBJECT]';
     } else {
       if (viewport3D) viewport3D.classList.remove('active');
       if (viewport2D) viewport2D.classList.add('active');
       tabBtns.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-target-view') === '2d'));
       if (stageTag) stageTag.textContent = '✦ 2D ARTWORK WIDGET';
+      if (telemetry) telemetry.textContent = 'DOCK: SIDE RAIL // 2D ART';
       if (reticleCoord) reticleCoord.textContent = 'TARGET: [2D IMAGE]';
     }
     if (typeof playTone === 'function') playTone(view === '3d' ? 840 : 620, 0.05);
@@ -798,7 +804,6 @@ function initArtworkWidget() {
 
   // Fullscreen Management
   function openFullscreen() {
-    // If not in 3D mode, switch to 3D for full 3D experience
     if (currentView !== '3d') setView('3d');
 
     if (container.requestFullscreen) {
@@ -865,96 +870,25 @@ function initArtworkWidget() {
     }
   });
 
-  // Autonomous Widget Orbit Animation Loop
-  let lastTime = performance.now();
-
-  function animate(now) {
-    const delta = (now - lastTime) / 1000;
-    lastTime = now;
-
-    const rect = container.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
-
-    if (w > 0 && h > 0) {
-      if (isOrbiting) {
-        const angularSpeed = 0.45 * speedMultiplier;
-        angle += angularSpeed * delta;
-        if (angle > Math.PI * 2) angle -= Math.PI * 2;
-      } else if (targetAngle !== null) {
-        let diff = targetAngle - angle;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        while (diff > Math.PI) diff += Math.PI * 2;
-        angle += diff * 0.1;
-        if (Math.abs(diff) < 0.01) {
-          angle = targetAngle;
-          targetAngle = null;
-        }
-      }
-
-      // Elliptical trajectory around 3D object / artwork
-      const isFs = container.classList.contains('fullscreen-active');
-      const radiusX = (w / 2) * (isFs ? 0.46 : 0.44);
-      const radiusY = (h / 2) * (isFs ? 0.42 : 0.41);
-      const centerX = w / 2;
-      const centerY = h / 2;
-
-      const posX = centerX + Math.cos(angle) * radiusX;
-      const posY = centerY + Math.sin(angle) * radiusY;
-
-      widget.style.transform = `translate(${posX}px, ${posY}px)`;
-
-      if (radarBeam) {
-        const dx = centerX - posX;
-        const dy = centerY - posY;
-        const beamAngle = Math.atan2(dy, dx) * (180 / Math.PI);
-        const dist = Math.hypot(dx, dy);
-        radarBeam.style.width = `${Math.min(dist, 140)}px`;
-        radarBeam.style.transform = `rotate(${beamAngle}deg)`;
-      }
-
-      if (telemetry) {
-        const angleDeg = Math.round((angle * (180 / Math.PI)) % 360);
-        telemetry.textContent = `ORBIT: θ: ${String(angleDeg).padStart(3, '0')}° // X: ${Math.round(posX)} Y: ${Math.round(posY)}`;
-      }
-    }
-
-    requestAnimationFrame(animate);
-  }
-
-  requestAnimationFrame(animate);
-
-  // Widget Controls
-  if (orbitToggle) {
+  // Side Widget Auto-Rotate Toggle (synced with 3D model-viewer)
+  if (orbitToggle && modelViewer) {
     orbitToggle.addEventListener('click', (e) => {
       e.stopPropagation();
-      isOrbiting = !isOrbiting;
-      orbitToggle.textContent = isOrbiting ? 'PAUSE' : 'RESUME';
-      orbitToggle.style.background = isOrbiting ? 'rgba(0, 240, 255, 0.12)' : 'rgba(255, 200, 0, 0.2)';
-      if (typeof playTone === 'function') playTone(isOrbiting ? 700 : 400, 0.05);
-    });
-  }
-
-  if (speedToggle) {
-    speedToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (speedMultiplier === 1.0) {
-        speedMultiplier = 2.0;
-        speedToggle.textContent = '2X';
-      } else if (speedMultiplier === 2.0) {
-        speedMultiplier = 0.5;
-        speedToggle.textContent = '0.5X';
-      } else {
-        speedMultiplier = 1.0;
-        speedToggle.textContent = '1X';
+      modelViewer.autoRotate = !modelViewer.autoRotate;
+      orbitToggle.textContent = modelViewer.autoRotate ? 'AUTO: ON' : 'AUTO: OFF';
+      orbitToggle.style.background = modelViewer.autoRotate ? 'rgba(0, 240, 255, 0.12)' : 'rgba(255, 200, 0, 0.2)';
+      if (rotateBtn) {
+        rotateBtn.textContent = modelViewer.autoRotate ? 'ROTATE: [ON]' : 'ROTATE: [OFF]';
+        rotateBtn.classList.toggle('active', modelViewer.autoRotate);
       }
-      if (typeof playTone === 'function') playTone(800, 0.05);
+      if (typeof playTone === 'function') playTone(modelViewer.autoRotate ? 700 : 400, 0.05);
     });
   }
 
-  // Interactive Crosshair Reticle & Click Navigation
-  container.addEventListener('mousemove', (e) => {
-    const rect = container.getBoundingClientRect();
+  // Interactive Crosshair Reticle inside the main stage
+  const reticleHost = mainStage || container;
+  reticleHost.addEventListener('mousemove', (e) => {
+    const rect = reticleHost.getBoundingClientRect();
     const mouseX = e.clientX - rect.left;
     const mouseY = e.clientY - rect.top;
 
@@ -964,27 +898,6 @@ function initArtworkWidget() {
         reticleCoord.textContent = `TARGET: [${Math.round(mouseX)}, ${Math.round(mouseY)}]`;
       }
     }
-  });
-
-  container.addEventListener('click', (e) => {
-    if (
-      e.target.closest('#artwork-moving-widget') ||
-      e.target.closest('.model-ctrl-pills') ||
-      e.target.closest('.artwork-view-switcher') ||
-      e.target.closest('.fullscreen-exit-btn') ||
-      e.target.closest('#viewport-2d') ||
-      e.target.closest('#artwork-model-viewer')
-    ) return;
-
-    const rect = container.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const clickY = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-
-    targetAngle = Math.atan2(clickY - centerY, clickX - centerX);
-    if (targetAngle < 0) targetAngle += Math.PI * 2;
-    if (typeof playTone === 'function') playTone(680, 0.05);
   });
 }
 
