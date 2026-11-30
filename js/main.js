@@ -4,6 +4,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  initHoloBackground();
   initHeroCanvas();
   initLabCanvas();
   initNavScroll();
@@ -1201,3 +1202,154 @@ function initVinylPlayer() {
   }
 }
 
+
+/* ==========================================================================
+   HOTWAVE HOLOGRAPHIC BACKGROUND — Scroll-Reactive Iridescent Canvas
+   ========================================================================== */
+function initHoloBackground() {
+  const canvas = document.getElementById('holo-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  // --- State ---
+  let W = window.innerWidth, H = window.innerHeight;
+  let currentHue = 200;      // current interpolated hue (0-360)
+  let targetHue  = 200;      // scroll-driven target hue
+  let time = 0;
+
+  // Hotwave color stops that cycle as user scrolls:
+  // top → electric cyan  |  25% → magenta/rose  |  50% → electric green
+  // 75% → gold/amber     |  bottom → violet
+  const HUE_STOPS = [200, 320, 140, 45, 280];
+
+  // ---- Resize ----
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // ---- Scroll → hue mapping ----
+  function onScroll() {
+    const scrollMax = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = scrollMax > 0 ? window.scrollY / scrollMax : 0; // 0..1
+
+    // Interpolate between hue stops
+    const seg   = pct * (HUE_STOPS.length - 1);
+    const lo    = Math.floor(seg);
+    const hi    = Math.min(lo + 1, HUE_STOPS.length - 1);
+    const t     = seg - lo;
+
+    // Shortest-path hue interpolation
+    let h0 = HUE_STOPS[lo], h1 = HUE_STOPS[hi];
+    let diff = ((h1 - h0 + 540) % 360) - 180;
+    targetHue = ((h0 + diff * t) + 360) % 360;
+
+    // Update CSS custom property for the rest of the UI
+    document.documentElement.style.setProperty('--hw-hue', Math.round(targetHue));
+
+    // Update sidebar scroll indicator if present
+    const pills = document.querySelectorAll('#holo-scroll-label span');
+    const activePill = Math.round(pct * (pills.length - 1));
+    pills.forEach((p, i) => p.classList.toggle('active', i === activePill));
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll(); // init
+
+  // ---- Build sidebar scroll indicator ----
+  const indicator = document.createElement('div');
+  indicator.id = 'holo-scroll-label';
+  const INDICATOR_COUNT = 12;
+  for (let i = 0; i < INDICATOR_COUNT; i++) {
+    const s = document.createElement('span');
+    const h = (i / INDICATOR_COUNT) * 360;
+    s.style.background = `hsl(${h}, 90%, 65%)`;
+    if (i === 0) s.classList.add('active');
+    indicator.appendChild(s);
+  }
+  document.body.appendChild(indicator);
+
+  // ---- Draw holographic canvas ----
+  //  Layers:
+  //  1. Dark base  2. Plasma blobs  3. Scan-line shimmer  4. Foil diffraction
+  function draw() {
+    time += 0.008;
+
+    // Smooth hue interpolation (ease toward target)
+    currentHue += (targetHue - currentHue) * 0.04;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // --- 1. Deep background ---
+    ctx.fillStyle = '#020204';
+    ctx.fillRect(0, 0, W, H);
+
+    // --- 2. Plasma blobs (3 animated radial gradients) ---
+    const blobs = [
+      { x: 0.2, y: 0.15, r: 0.55, hOff: 0   },
+      { x: 0.8, y: 0.6,  r: 0.45, hOff: 110 },
+      { x: 0.5, y: 0.9,  r: 0.50, hOff: 220 },
+    ];
+
+    blobs.forEach((b, i) => {
+      const bx = (b.x + Math.sin(time * 0.5 + i * 2.1) * 0.08) * W;
+      const by = (b.y + Math.cos(time * 0.4 + i * 1.7) * 0.07) * H;
+      const br = b.r * Math.max(W, H);
+      const bh = (currentHue + b.hOff) % 360;
+
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+      g.addColorStop(0,    `hsla(${bh}, 90%, 60%, 0.10)`);
+      g.addColorStop(0.4,  `hsla(${(bh+40)%360}, 85%, 55%, 0.06)`);
+      g.addColorStop(1,    `hsla(${(bh+90)%360}, 70%, 40%, 0)`);
+
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    });
+
+    // --- 3. Hotwave diagonal shimmer bands ---
+    const bandCount = 6;
+    for (let i = 0; i < bandCount; i++) {
+      const phase = (time * 18 + i * (H / bandCount)) % (H + 200) - 100;
+      const bh    = (currentHue + i * 40) % 360;
+      const alpha = 0.025 + 0.015 * Math.sin(time * 1.2 + i);
+
+      const g = ctx.createLinearGradient(0, phase - 60, W, phase + 60);
+      g.addColorStop(0,    'transparent');
+      g.addColorStop(0.3,  `hsla(${bh}, 100%, 72%, ${alpha})`);
+      g.addColorStop(0.5,  `hsla(${(bh+30)%360}, 100%, 78%, ${alpha * 1.4})`);
+      g.addColorStop(0.7,  `hsla(${(bh+60)%360}, 100%, 72%, ${alpha})`);
+      g.addColorStop(1,    'transparent');
+
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // --- 4. Foil diffraction grid (fine horizontal lines) ---
+    ctx.save();
+    for (let y = 0; y < H; y += 3) {
+      const linePct = y / H;
+      const lh = (currentHue + linePct * 180 + time * 15) % 360;
+      const alpha = 0.012 + 0.006 * Math.sin(time * 2 + y * 0.04);
+      ctx.strokeStyle = `hsla(${lh}, 90%, 70%, ${alpha})`;
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // --- 5. Edge vignette to keep content readable ---
+    const vg = ctx.createRadialGradient(W/2, H/2, H*0.2, W/2, H/2, H*0.9);
+    vg.addColorStop(0, 'transparent');
+    vg.addColorStop(1, 'rgba(2,2,4,0.70)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+}
