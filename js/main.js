@@ -951,6 +951,30 @@ function initVinylPlayer() {
       src: 'audio/painterly-drift.m4a',
       theme: 'theme-painterly',
       durationLabel: '00:27'
+    },
+    {
+      title: '04 // Neon Pocket Drums',
+      shortTitle: 'NEON POCKET DRUMS',
+      subtitle: 'Breakbeat pocket groove, funky Rhodes & electric bass — Jose E. Garcia',
+      src: 'audio/neon-pocket-drums.m4a',
+      theme: 'theme-drums',
+      durationLabel: '00:20'
+    },
+    {
+      title: '05 // Blue Note Jazz',
+      shortTitle: 'BLUE NOTE JAZZ',
+      subtitle: 'Swung 12-bar jazz quartet: upright bass, horn, vibes & brush kit — Jose E. Garcia',
+      src: 'audio/blue-note-jazz.m4a',
+      theme: 'theme-jazz',
+      durationLabel: '00:26'
+    },
+    {
+      title: '06 // Electric Guitar Session',
+      shortTitle: 'ELECTRIC GUITAR',
+      subtitle: 'Neo-soul blues overdrive: rhythm crunch, lead expression & full band — Jose E. Garcia',
+      src: 'audio/electric-guitar-session.m4a',
+      theme: 'theme-guitar',
+      durationLabel: '00:19'
     }
   ];
 
@@ -1010,7 +1034,7 @@ function initVinylPlayer() {
     if (seekSlider) seekSlider.value = '0';
 
     if (vinylLabel) {
-      vinylLabel.classList.remove('theme-horizon', 'theme-painterly');
+      vinylLabel.classList.remove('theme-horizon', 'theme-painterly', 'theme-drums', 'theme-jazz', 'theme-guitar');
       if (t.theme) vinylLabel.classList.add(t.theme);
     }
 

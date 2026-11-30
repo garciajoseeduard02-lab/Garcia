@@ -2088,6 +2088,18 @@ body.has-fullscreen-modal {
   background: radial-gradient(circle at 35% 35%, #fb7185 0%, #d97706 58%, #2a0a18 100%);
 }
 
+.vinyl-label.theme-drums {
+  background: radial-gradient(circle at 35% 35%, #f97316 0%, #7c2d12 60%, #100802 100%);
+}
+
+.vinyl-label.theme-jazz {
+  background: radial-gradient(circle at 35% 35%, #fbbf24 0%, #78350f 60%, #0d0905 100%);
+}
+
+.vinyl-label.theme-guitar {
+  background: radial-gradient(circle at 35% 35%, #4ade80 0%, #14532d 60%, #021205 100%);
+}
+
 .label-edition {
   font-family: var(--font-mono);
   font-size: 0.44rem;
