@@ -134,6 +134,100 @@
         <button class="filter-btn" data-filter="interactive-web">INTERACTIVE WEB</button>
       </div>
 
+      <!-- ==================================================================
+           VINYL RECORD MUSIC DISPLAY (SPINNING TURNTABLE PLAYER)
+           ================================================================== -->
+      <div class="vinyl-music-deck" id="vinyl-music-deck" role="region" aria-label="Portfolio Music Record Player">
+        <div class="vinyl-deck-left">
+          <div class="turntable-platter" id="turntable-platter" title="Click record to Play / Pause">
+            <div class="platter-glow-ring"></div>
+            <div class="vinyl-record" id="vinyl-record" role="button" tabindex="0" aria-label="Toggle music playback">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-sheen"></div>
+              <div class="vinyl-label" id="vinyl-label">
+                <span class="label-edition">GARCIA // REC</span>
+                <span class="label-track-name" id="vinyl-label-title">MIDNIGHT SIGNALS</span>
+                <span class="label-rpm">33⅓ RPM</span>
+                <span class="vinyl-spindle"></span>
+              </div>
+            </div>
+            <!-- Pivoting Tonearm -->
+            <div class="vinyl-tonearm" id="vinyl-tonearm" aria-hidden="true">
+              <div class="tonearm-base"></div>
+              <div class="tonearm-arm">
+                <div class="tonearm-headshell"></div>
+              </div>
+            </div>
+          </div>
+          <span class="turntable-hint">CLICK RECORD TO SPIN // AUDIO DECK</span>
+        </div>
+
+        <div class="vinyl-deck-right">
+          <div class="vinyl-deck-header">
+            <div class="vinyl-status-pill" id="vinyl-status-pill">
+              <span class="vinyl-status-dot"></span>
+              <span id="vinyl-status-text">STANDBY // READY TO SPIN</span>
+            </div>
+            <span class="mono-label" style="font-size: 0.7rem;">AUDIO // STEREO 44.1KHZ</span>
+          </div>
+
+          <div class="vinyl-now-playing">
+            <h3 id="vinyl-track-title">01 // Midnight Signals</h3>
+            <p id="vinyl-track-subtitle">Warm electric piano, sub-bass &amp; ambient vinyl texture — Jose E. Garcia</p>
+          </div>
+
+          <!-- Live Frequency Equalizer Canvas -->
+          <div class="vinyl-eq-wrap">
+            <canvas id="vinyl-eq-canvas"></canvas>
+          </div>
+
+          <!-- Scrubber & Time -->
+          <div class="vinyl-progress-row">
+            <span id="vinyl-time-current" class="vinyl-time">00:00</span>
+            <input type="range" id="vinyl-seek-slider" class="vinyl-seek-slider" min="0" max="100" value="0" step="0.1" aria-label="Track progress" />
+            <span id="vinyl-time-total" class="vinyl-time">00:24</span>
+          </div>
+
+          <!-- Transport & Volume Controls -->
+          <div class="vinyl-controls-row">
+            <div class="vinyl-transport">
+              <button type="button" id="vinyl-prev-btn" class="vinyl-ctrl-btn" title="Previous Track" aria-label="Previous Track">
+                &#9664;&#9664;
+              </button>
+              <button type="button" id="vinyl-play-btn" class="vinyl-ctrl-btn vinyl-play-btn" title="Play / Pause Music" aria-label="Play or Pause Music">
+                <span id="vinyl-play-icon">&#9654;</span>
+                <span id="vinyl-play-label">SPIN RECORD</span>
+              </button>
+              <button type="button" id="vinyl-next-btn" class="vinyl-ctrl-btn" title="Next Track" aria-label="Next Track">
+                &#9654;&#9654;
+              </button>
+            </div>
+
+            <div class="vinyl-volume-wrap">
+              <span class="mono-label" style="font-size: 0.68rem;">VOL</span>
+              <input type="range" id="vinyl-volume-slider" min="0" max="1" step="0.01" value="0.75" aria-label="Music volume" />
+            </div>
+          </div>
+
+          <!-- Tracklist Selector -->
+          <div class="vinyl-tracklist" role="list" aria-label="Music Tracks">
+            <button type="button" class="vinyl-track-pill active" data-track-index="0">
+              <span>01.</span> Midnight Signals
+            </button>
+            <button type="button" class="vinyl-track-pill" data-track-index="1">
+              <span>02.</span> Neo Horizon
+            </button>
+            <button type="button" class="vinyl-track-pill" data-track-index="2">
+              <span>03.</span> Painterly Drift
+            </button>
+          </div>
+        </div>
+
+        <audio id="portfolio-audio" preload="metadata" loop>
+          <source src="audio/midnight-signals.m4a" type="audio/mp4" />
+        </audio>
+      </div>
+
       <!-- Project Cards Grid -->
       <div class="projects-grid">
 
@@ -287,7 +381,7 @@
                 
                 <div slot="poster" class="model-loading-poster">
                   <div class="model-spinner"></div>
-                  <span class="mono-label" style="font-size: 0.72rem; color: var(--neo-blue-bright); letter-spacing: 0.05em;">LOADING 3D OBJECT (18.7 MB)...</span>
+                  <span class="mono-label" style="font-size: 0.72rem; color: var(--neo-blue-bright); letter-spacing: 0.05em;">LOADING PAINTERLY 3D OBJECT (19.7 MB)...</span>
                 </div>
               </model-viewer>
 
@@ -303,17 +397,17 @@
                 </div>
                 <div class="model-telemetry">
                   <span class="telemetry-item"><span class="dot"></span>LIVE WEBGL2</span>
-                  <span class="telemetry-item">GLB // 18.7 MB WEB-OPTIMIZED</span>
-                  <span class="telemetry-item">SMITHSONIAN 3D ARTIFACTS</span>
+                  <span class="telemetry-item">GLB // PAINTERLY TEXTURES</span>
+                  <span class="telemetry-item">PRESS OBJECT FOR POP-UP</span>
                 </div>
               </div>
             </div>
 
             <!-- 2D Image Viewport (Authentic image project.png) -->
-            <div class="artwork-viewport" id="viewport-2d">
+            <div class="artwork-viewport artwork-viewport--clickable" id="viewport-2d" title="Press to open image project.png in Pop-Up Window">
               <img src="Image/image project.png" alt="Digital Art Study: Form & Shade by Jose E Garcia" id="artwork-hero-img" loading="lazy" />
               <div class="image-meta-badge">
-                <span>PNG ARCHIVE // 1322 x 1132 PX</span>
+                <span>PNG ARCHIVE // 1322 x 1132 PX // PRESS FOR POP-UP</span>
               </div>
             </div>
 
@@ -332,9 +426,11 @@
                   ORBIT: θ: 045° // X: 210 Y: 125
                 </div>
                 <div class="widget-ctrls">
-                  <!-- Fullscreen Button on the Widget -->
-                  <button type="button" class="widget-action-btn widget-btn-highlight" id="widget-fullscreen-btn" title="View in Full Screen">
-                    ⛶ FULLSCREEN
+                  <button type="button" class="widget-action-btn widget-btn-highlight" id="widget-popup-btn" title="Open Pop-Up Window">
+                    &#9744; POP-UP
+                  </button>
+                  <button type="button" class="widget-action-btn" id="widget-fullscreen-btn" title="View in Full Screen">
+                    &#9974; FULL
                   </button>
                   <button type="button" class="widget-action-btn" id="widget-orbit-toggle" title="Pause or Resume Orbit">PAUSE</button>
                   <button type="button" class="widget-action-btn" id="widget-speed-toggle" title="Toggle Speed">1X</button>
@@ -358,7 +454,7 @@
             </div>
 
             <div class="artwork-hud-overlay">
-              <span class="artwork-hud-hint">HOVER OR DRAG // CLICK [⛶ FULLSCREEN] ON WIDGET</span>
+              <span class="artwork-hud-hint">PRESS OBJECT OR IMAGE FOR POP-UP WINDOW // DRAG 3D TO ORBIT</span>
             </div>
           </div>
 
@@ -366,16 +462,37 @@
             <span class="project-category">// 3D Spatial Computing & Digital Art Archive</span>
             <h3 class="project-title">3D Artifact Study & Digital Art: Form & Spatial Space</h3>
             <p class="project-desc">
-              Unified creative media stage housing both the authentic digital raster illustration (<em>Digital Study: Form &amp; Shade</em>) and the interactive real-time 3D spatial exhibition (<em>Project.glb</em>). Features an autonomous orbiting inspection widget with instant full-screen immersive view, real-time WebGL orbit controls, and Smithsonian museum-grade 3D assets.
+              Unified creative media stage housing both the authentic digital raster illustration (<em>image project.png</em>) and the interactive real-time 3D spatial exhibition (<em>Project.glb</em>) finished in bespoke <strong>painterly oil-on-canvas textures</strong>. Press either <em>Project.glb</em> or <em>image project.png</em> to open its dedicated interactive pop-up inspection window.
             </p>
             <div class="project-tags">
-              <span class="mono-tag">3D Object (.glb)</span>
+              <span class="mono-tag">Painterly 3D (.glb)</span>
+              <span class="mono-tag">Oil Brush Textures</span>
+              <span class="mono-tag">Pop-Up Inspector</span>
               <span class="mono-tag">WebGL 2.0</span>
-              <span class="mono-tag">Fullscreen Mode</span>
-              <span class="mono-tag">Autonomous Widget</span>
               <span class="mono-tag">Raster 1322x1132</span>
-              <span class="mono-tag">18.7 MB Web-Optimized</span>
+              <span class="mono-tag">19.7 MB Web-Optimized</span>
             </div>
+
+            <!-- Direct Press-to-Popup Asset Tiles -->
+            <div class="asset-popup-launchers" aria-label="Open Project Pop-Up Windows">
+              <button type="button" class="asset-launch-card" id="open-glb-popup-btn" data-popup-trigger="3d">
+                <span class="asset-launch-icon">&#9670;</span>
+                <span class="asset-launch-info">
+                  <strong>Project.glb</strong>
+                  <small>Painterly 3D Pop-Up</small>
+                </span>
+                <span class="asset-launch-arrow">&nearr;</span>
+              </button>
+              <button type="button" class="asset-launch-card" id="open-img-popup-btn" data-popup-trigger="2d">
+                <span class="asset-launch-icon">&#9635;</span>
+                <span class="asset-launch-info">
+                  <strong>image project.png</strong>
+                  <small>2D Artwork Pop-Up</small>
+                </span>
+                <span class="asset-launch-arrow">&nearr;</span>
+              </button>
+            </div>
+
             <div class="project-footer">
               <a href="https://github.com/garciajoseeduard02-lab/Garcia/blob/main/3d%20asset/Project.glb" target="_blank" rel="noopener" class="project-link">
                 <span>VIEW 3D FILE ON GITHUB</span> &rarr;
@@ -727,17 +844,75 @@
   </section>
 
   <!-- ==========================================================================
-       LIGHTBOX MODAL & INTERACTIVE TOAST
+       POP-UP INSPECTION WINDOW (3D PROJECT.GLB & 2D IMAGE PROJECT)
        ========================================================================== -->
-  <div id="lightbox-modal" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Media Preview">
-    <div class="lightbox-card">
+  <div id="lightbox-modal" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Media Pop-Up Window">
+    <div class="lightbox-card lightbox-card--wide">
       <div class="lightbox-header">
-        <span id="lightbox-title" class="lightbox-title">// ASSET PREVIEW</span>
-        <button class="lightbox-close" aria-label="Close Lightbox">&times;</button>
+        <div class="lightbox-header-left">
+          <span id="lightbox-title" class="lightbox-title">// POP-UP INSPECTOR</span>
+          <div class="popup-mode-switch" role="tablist" aria-label="Pop-Up Asset Switcher">
+            <button type="button" class="popup-switch-btn active" id="popup-tab-3d" data-popup-mode="3d">
+              Project.glb (3D)
+            </button>
+            <button type="button" class="popup-switch-btn" id="popup-tab-2d" data-popup-mode="2d">
+              image project.png (2D)
+            </button>
+          </div>
+        </div>
+        <button class="lightbox-close" id="lightbox-close-btn" aria-label="Close Pop-Up Window">&times;</button>
       </div>
+
       <div class="lightbox-body">
-        <img id="lightbox-img" src="" alt="Digital Media Asset Preview" />
-        <div id="lightbox-details" class="lightbox-details"></div>
+        <!-- 3D Model Pop-Up Panel -->
+        <div id="popup-3d-panel" class="popup-panel active">
+          <div class="popup-model-wrap">
+            <model-viewer
+              id="popup-model-viewer"
+              src="3d asset/Project.glb"
+              alt="Painterly 3D Artifact Study (Project.glb)"
+              loading="lazy"
+              camera-controls
+              auto-rotate
+              auto-rotate-delay="600"
+              rotation-per-second="18deg"
+              shadow-intensity="1.4"
+              shadow-softness="0.8"
+              exposure="1.08"
+              environment-image="neutral"
+              camera-orbit="0deg 75deg 105%"
+              field-of-view="30deg"
+              touch-action="pan-y">
+              <div slot="poster" class="model-loading-poster">
+                <div class="model-spinner"></div>
+                <span class="mono-label" style="font-size: 0.72rem; color: var(--neo-blue-bright);">LOADING PAINTERLY 3D OBJECT...</span>
+              </div>
+            </model-viewer>
+            <div class="popup-model-pills">
+              <button type="button" class="model-btn popup-orbit-btn active" data-orbit="0deg 75deg 105%" data-target="0m 0m 0m">OVERVIEW</button>
+              <button type="button" class="model-btn popup-orbit-btn" data-orbit="-45deg 65deg 55%" data-target="-0.22m 0.39m 0.13m">LINCOLN</button>
+              <button type="button" class="model-btn popup-orbit-btn" data-orbit="75deg 68deg 65%" data-target="-0.3m 0.25m 0m">SHUTTLE</button>
+              <button type="button" class="model-btn popup-orbit-btn" data-orbit="175deg 72deg 60%" data-target="0.35m 0.35m 0.4m">TRICERATOPS</button>
+              <button type="button" class="model-btn popup-orbit-btn" data-orbit="-125deg 55deg 60%" data-target="-0.1m 0.55m -0.2m">ORCHID</button>
+              <button type="button" id="popup-rotate-toggle" class="model-btn active">ROTATE: [ON]</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2D Image Pop-Up Panel -->
+        <div id="popup-2d-panel" class="popup-panel">
+          <div class="popup-img-wrap" id="popup-img-wrap">
+            <img id="lightbox-img" src="Image/image project.png" alt="Digital Media Asset Preview" />
+          </div>
+          <div class="popup-img-toolbar">
+            <button type="button" class="model-btn" id="popup-img-zoom-btn">ZOOM: [FIT]</button>
+          </div>
+        </div>
+
+        <div id="lightbox-details" class="lightbox-details">
+          <span>FORMAT: GLB 2.0 // PAINTERLY OIL-ON-CANVAS TEXTURES</span>
+          <span>DRAG TO ROTATE // SCROLL TO ZOOM // ESC TO CLOSE</span>
+        </div>
       </div>
     </div>
   </div>

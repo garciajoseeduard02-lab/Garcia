@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initAudioSynth();
   init3DViewer();
   initArtworkWidget();
+  initVinylPlayer();
 });
 
 /* ==========================================================================
@@ -412,17 +413,170 @@ function initFilters() {
 }
 
 /* ==========================================================================
-   05. LIGHTBOX MODAL (FOR ART & DIGITAL MEDIA ASSETS)
+   05. POP-UP WINDOW MODAL (3D PROJECT.GLB & 2D IMAGE PROJECT)
    ========================================================================== */
 function initLightbox() {
   const modal = document.getElementById('lightbox-modal');
   const modalImg = document.getElementById('lightbox-img');
   const modalTitle = document.getElementById('lightbox-title');
   const modalDetails = document.getElementById('lightbox-details');
-  const closeBtn = document.querySelector('.lightbox-close');
+  const closeBtn = document.getElementById('lightbox-close-btn') || document.querySelector('.lightbox-close');
+
+  const panel3D = document.getElementById('popup-3d-panel');
+  const panel2D = document.getElementById('popup-2d-panel');
+  const tab3D = document.getElementById('popup-tab-3d');
+  const tab2D = document.getElementById('popup-tab-2d');
+  const popupModelViewer = document.getElementById('popup-model-viewer');
+  const popupRotateToggle = document.getElementById('popup-rotate-toggle');
+  const popupOrbitBtns = document.querySelectorAll('.popup-orbit-btn');
+  const popupImgWrap = document.getElementById('popup-img-wrap');
+  const popupZoomBtn = document.getElementById('popup-img-zoom-btn');
 
   if (!modal) return;
 
+  let activeMode = '3d';
+
+  function setPopupMode(mode, customSrc, customTitle, customMeta) {
+    activeMode = mode === '2d' ? '2d' : '3d';
+
+    if (panel3D && panel2D) {
+      panel3D.classList.toggle('active', activeMode === '3d');
+      panel2D.classList.toggle('active', activeMode === '2d');
+    }
+    if (tab3D && tab2D) {
+      tab3D.classList.toggle('active', activeMode === '3d');
+      tab2D.classList.toggle('active', activeMode === '2d');
+    }
+
+    if (activeMode === '3d') {
+      if (modalTitle) modalTitle.textContent = customTitle || '// POP-UP: Project.glb (PAINTERLY 3D)';
+      if (modalDetails) {
+        modalDetails.innerHTML = customMeta || '<span>FORMAT: GLB 2.0 // PAINTERLY OIL-ON-CANVAS TEXTURES</span><span>DRAG TO ROTATE // SCROLL TO ZOOM // ESC TO CLOSE</span>';
+      }
+    } else {
+      if (modalImg) modalImg.src = customSrc || 'Image/image project.png';
+      if (popupImgWrap) popupImgWrap.classList.remove('zoomed');
+      if (popupZoomBtn) popupZoomBtn.textContent = 'ZOOM: [FIT]';
+      if (modalTitle) modalTitle.textContent = customTitle || '// POP-UP: image project.png (2D ARTWORK)';
+      if (modalDetails) {
+        modalDetails.innerHTML = customMeta || '<span>FORMAT: PNG ARCHIVE // 1322 x 1132 PX</span><span>CLICK ZOOM TO INSPECT DETAIL // ESC TO CLOSE</span>';
+      }
+    }
+  }
+
+  function openMediaPopup(mode, customSrc, customTitle, customMeta) {
+    setPopupMode(mode, customSrc, customTitle, customMeta);
+    modal.classList.add('open');
+    document.body.classList.add('has-fullscreen-modal');
+    if (typeof playTone === 'function') playTone(mode === '3d' ? 760 : 620, 0.08);
+  }
+
+  function closePopup() {
+    modal.classList.remove('open');
+    document.body.classList.remove('has-fullscreen-modal');
+  }
+
+  window.openMediaPopup = openMediaPopup;
+
+  if (tab3D) {
+    tab3D.addEventListener('click', () => {
+      setPopupMode('3d');
+      if (typeof playTone === 'function') playTone(720, 0.05);
+    });
+  }
+
+  if (tab2D) {
+    tab2D.addEventListener('click', () => {
+      setPopupMode('2d');
+      if (typeof playTone === 'function') playTone(580, 0.05);
+    });
+  }
+
+  // Direct Asset Launcher Buttons
+  document.querySelectorAll('[data-popup-trigger]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const targetMode = btn.getAttribute('data-popup-trigger') || '3d';
+      openMediaPopup(targetMode);
+    });
+  });
+
+  // Widget Pop-Up Button (opens whichever stage view is currently active)
+  const widgetPopupBtn = document.getElementById('widget-popup-btn');
+  if (widgetPopupBtn) {
+    widgetPopupBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const vp2D = document.getElementById('viewport-2d');
+      const is2D = vp2D && vp2D.classList.contains('active');
+      openMediaPopup(is2D ? '2d' : '3d');
+    });
+  }
+
+  // Pressing the 2D Image Viewport (image project.png) opens Pop-Up Window
+  const viewport2D = document.getElementById('viewport-2d');
+  if (viewport2D) {
+    viewport2D.addEventListener('click', (e) => {
+      if (e.target.closest('#artwork-moving-widget') || e.target.closest('.artwork-view-switcher') || e.target.closest('.fullscreen-exit-btn')) return;
+      openMediaPopup('2d');
+    });
+  }
+
+  // Pressing (tap without drag) on the 3D Model (Project.glb) opens Pop-Up Window
+  const stageModelViewer = document.getElementById('artwork-model-viewer');
+  if (stageModelViewer) {
+    let downX = 0;
+    let downY = 0;
+    let downTime = 0;
+    stageModelViewer.addEventListener('pointerdown', (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+      downTime = performance.now();
+    });
+    stageModelViewer.addEventListener('pointerup', (e) => {
+      if (e.button !== 0) return;
+      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      const elapsed = performance.now() - downTime;
+      if (dist < 6 && elapsed < 350) {
+        openMediaPopup('3d');
+      }
+    });
+  }
+
+  // Pop-Up 3D Model Orbit & Rotate Controls
+  popupOrbitBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      popupOrbitBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (popupModelViewer) {
+        const orbit = btn.getAttribute('data-orbit');
+        const target = btn.getAttribute('data-target');
+        if (orbit) popupModelViewer.cameraOrbit = orbit;
+        if (target) popupModelViewer.cameraTarget = target;
+      }
+      if (typeof playTone === 'function') playTone(640, 0.05);
+    });
+  });
+
+  if (popupRotateToggle && popupModelViewer) {
+    popupRotateToggle.addEventListener('click', () => {
+      popupModelViewer.autoRotate = !popupModelViewer.autoRotate;
+      popupRotateToggle.textContent = popupModelViewer.autoRotate ? 'ROTATE: [ON]' : 'ROTATE: [OFF]';
+      popupRotateToggle.classList.toggle('active', popupModelViewer.autoRotate);
+      if (typeof playTone === 'function') playTone(780, 0.06);
+    });
+  }
+
+  // Pop-Up 2D Image Zoom Toggle
+  if (popupZoomBtn && popupImgWrap) {
+    popupZoomBtn.addEventListener('click', () => {
+      const zoomed = popupImgWrap.classList.toggle('zoomed');
+      popupZoomBtn.textContent = zoomed ? 'ZOOM: [135%]' : 'ZOOM: [FIT]';
+      if (typeof playTone === 'function') playTone(600, 0.05);
+    });
+  }
+
+  // Legacy [data-lightbox] trigger support
   const triggerLinks = document.querySelectorAll('[data-lightbox]');
   triggerLinks.forEach(item => {
     item.addEventListener('click', (e) => {
@@ -430,29 +584,23 @@ function initLightbox() {
       const src = item.getAttribute('data-src') || item.getAttribute('href');
       const title = item.getAttribute('data-title') || 'Digital Media Asset';
       const meta = item.getAttribute('data-meta') || 'Format: Digital Asset // Resolution: High-DPI';
-
-      modalImg.src = src;
-      modalTitle.textContent = `// PREVIEW: ${title}`;
-      modalDetails.textContent = meta;
-
-      modal.classList.add('open');
-      playTone(580, 0.1);
+      openMediaPopup('2d', src, `// PREVIEW: ${title}`, `<span>${meta}</span>`);
     });
   });
 
-  closeBtn.addEventListener('click', () => {
-    modal.classList.remove('open');
-  });
+  if (closeBtn) {
+    closeBtn.addEventListener('click', closePopup);
+  }
 
   modal.addEventListener('click', (e) => {
     if (e.target === modal) {
-      modal.classList.remove('open');
+      closePopup();
     }
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      modal.classList.remove('open');
+    if (e.key === 'Escape' && modal.classList.contains('open')) {
+      closePopup();
     }
   });
 }
@@ -819,7 +967,14 @@ function initArtworkWidget() {
   });
 
   container.addEventListener('click', (e) => {
-    if (e.target.closest('#artwork-moving-widget') || e.target.closest('.model-ctrl-pills') || e.target.closest('.artwork-view-switcher') || e.target.closest('.fullscreen-exit-btn')) return;
+    if (
+      e.target.closest('#artwork-moving-widget') ||
+      e.target.closest('.model-ctrl-pills') ||
+      e.target.closest('.artwork-view-switcher') ||
+      e.target.closest('.fullscreen-exit-btn') ||
+      e.target.closest('#viewport-2d') ||
+      e.target.closest('#artwork-model-viewer')
+    ) return;
 
     const rect = container.getBoundingClientRect();
     const clickX = e.clientX - rect.left;
@@ -831,5 +986,281 @@ function initArtworkWidget() {
     if (targetAngle < 0) targetAngle += Math.PI * 2;
     if (typeof playTone === 'function') playTone(680, 0.05);
   });
+}
+
+/* ==========================================================================
+   11. VINYL RECORD MUSIC PLAYER & LIVE FREQUENCY VISUALIZER
+   ========================================================================== */
+function initVinylPlayer() {
+  const deck = document.getElementById('vinyl-music-deck');
+  const audio = document.getElementById('portfolio-audio');
+  const record = document.getElementById('vinyl-record');
+  const vinylLabel = document.getElementById('vinyl-label');
+  const labelTitle = document.getElementById('vinyl-label-title');
+  const statusText = document.getElementById('vinyl-status-text');
+  const trackTitleEl = document.getElementById('vinyl-track-title');
+  const trackSubtitleEl = document.getElementById('vinyl-track-subtitle');
+  const playBtn = document.getElementById('vinyl-play-btn');
+  const playIcon = document.getElementById('vinyl-play-icon');
+  const playLabel = document.getElementById('vinyl-play-label');
+  const prevBtn = document.getElementById('vinyl-prev-btn');
+  const nextBtn = document.getElementById('vinyl-next-btn');
+  const seekSlider = document.getElementById('vinyl-seek-slider');
+  const volumeSlider = document.getElementById('vinyl-volume-slider');
+  const currentTimeEl = document.getElementById('vinyl-time-current');
+  const totalTimeEl = document.getElementById('vinyl-time-total');
+  const trackPills = document.querySelectorAll('.vinyl-track-pill');
+  const eqCanvas = document.getElementById('vinyl-eq-canvas');
+
+  if (!deck || !audio) return;
+
+  const tracks = [
+    {
+      title: '01 // Midnight Signals',
+      shortTitle: 'MIDNIGHT SIGNALS',
+      subtitle: 'Warm electric piano, sub-bass & ambient vinyl texture — Jose E. Garcia',
+      src: 'audio/midnight-signals.m4a',
+      theme: '',
+      durationLabel: '00:24'
+    },
+    {
+      title: '02 // Neo Horizon',
+      shortTitle: 'NEO HORIZON',
+      subtitle: 'Cybernetic synthwave pulse & harmonic arpeggios — Jose E. Garcia',
+      src: 'audio/neo-horizon.m4a',
+      theme: 'theme-horizon',
+      durationLabel: '00:20'
+    },
+    {
+      title: '03 // Painterly Drift',
+      shortTitle: 'PAINTERLY DRIFT',
+      subtitle: 'Gallery ambient pads & shimmering glass bells — Jose E. Garcia',
+      src: 'audio/painterly-drift.m4a',
+      theme: 'theme-painterly',
+      durationLabel: '00:27'
+    }
+  ];
+
+  let currentTrackIndex = 0;
+  let isPlaying = false;
+  let isSeeking = false;
+  let musicCtx = null;
+  let analyser = null;
+  let freqData = null;
+
+  function formatTime(secs) {
+    if (!Number.isFinite(secs) || secs < 0) return '00:00';
+    const m = Math.floor(secs / 60);
+    const s = Math.floor(secs % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function setupAnalyser() {
+    if (analyser) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      musicCtx = new Ctx();
+      const source = musicCtx.createMediaElementSource(audio);
+      analyser = musicCtx.createAnalyser();
+      analyser.fftSize = 64;
+      source.connect(analyser);
+      analyser.connect(musicCtx.destination);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+    } catch (err) {
+      analyser = null;
+    }
+  }
+
+  function updateUIState(playing) {
+    isPlaying = playing;
+    deck.classList.toggle('is-playing', playing);
+    if (playIcon) playIcon.innerHTML = playing ? '&#10074;&#10074;' : '&#9654;';
+    if (playLabel) playLabel.textContent = playing ? 'PAUSE RECORD' : 'SPIN RECORD';
+    if (statusText) {
+      statusText.textContent = playing ? '33⅓ RPM // SPINNING' : 'STANDBY // CLICK RECORD TO PLAY';
+    }
+  }
+
+  function loadTrack(index, autoplay = false) {
+    currentTrackIndex = (index + tracks.length) % tracks.length;
+    const t = tracks[currentTrackIndex];
+
+    audio.src = t.src;
+    audio.load();
+
+    if (trackTitleEl) trackTitleEl.textContent = t.title;
+    if (trackSubtitleEl) trackSubtitleEl.textContent = t.subtitle;
+    if (labelTitle) labelTitle.textContent = t.shortTitle;
+    if (totalTimeEl) totalTimeEl.textContent = t.durationLabel;
+    if (currentTimeEl) currentTimeEl.textContent = '00:00';
+    if (seekSlider) seekSlider.value = '0';
+
+    if (vinylLabel) {
+      vinylLabel.classList.remove('theme-horizon', 'theme-painterly');
+      if (t.theme) vinylLabel.classList.add(t.theme);
+    }
+
+    trackPills.forEach((pill, i) => {
+      pill.classList.toggle('active', i === currentTrackIndex);
+    });
+
+    if (autoplay) {
+      playTrack();
+    }
+  }
+
+  function playTrack() {
+    setupAnalyser();
+    if (musicCtx && musicCtx.state === 'suspended') {
+      musicCtx.resume().catch(() => {});
+    }
+    audio.play().then(() => {
+      updateUIState(true);
+    }).catch(() => {
+      updateUIState(false);
+    });
+  }
+
+  function pauseTrack() {
+    audio.pause();
+    updateUIState(false);
+  }
+
+  function togglePlay() {
+    if (isPlaying) {
+      pauseTrack();
+    } else {
+      playTrack();
+    }
+  }
+
+  if (playBtn) playBtn.addEventListener('click', togglePlay);
+  if (record) {
+    record.addEventListener('click', togglePlay);
+    record.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      loadTrack(currentTrackIndex - 1, true);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      loadTrack(currentTrackIndex + 1, true);
+    });
+  }
+
+  trackPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      const idx = parseInt(pill.getAttribute('data-track-index') || '0', 10);
+      loadTrack(idx, true);
+    });
+  });
+
+  if (volumeSlider) {
+    audio.volume = parseFloat(volumeSlider.value);
+    volumeSlider.addEventListener('input', (e) => {
+      audio.volume = parseFloat(e.target.value);
+    });
+  }
+
+  audio.addEventListener('loadedmetadata', () => {
+    if (totalTimeEl && Number.isFinite(audio.duration)) {
+      totalTimeEl.textContent = formatTime(audio.duration);
+    }
+  });
+
+  audio.addEventListener('timeupdate', () => {
+    if (isSeeking || !Number.isFinite(audio.duration) || audio.duration === 0) return;
+    const pct = (audio.currentTime / audio.duration) * 100;
+    if (seekSlider) seekSlider.value = String(pct);
+    if (currentTimeEl) currentTimeEl.textContent = formatTime(audio.currentTime);
+  });
+
+  if (seekSlider) {
+    seekSlider.addEventListener('pointerdown', () => { isSeeking = true; });
+    seekSlider.addEventListener('input', () => {
+      if (!Number.isFinite(audio.duration)) return;
+      const t = (parseFloat(seekSlider.value) / 100) * audio.duration;
+      if (currentTimeEl) currentTimeEl.textContent = formatTime(t);
+    });
+    seekSlider.addEventListener('change', () => {
+      if (Number.isFinite(audio.duration)) {
+        audio.currentTime = (parseFloat(seekSlider.value) / 100) * audio.duration;
+      }
+      isSeeking = false;
+    });
+  }
+
+  audio.addEventListener('pause', () => {
+    if (isPlaying) updateUIState(false);
+  });
+
+  audio.addEventListener('play', () => {
+    if (!isPlaying) updateUIState(true);
+  });
+
+  // Live Frequency Equalizer Renderer
+  if (eqCanvas) {
+    const eqCtx = eqCanvas.getContext('2d');
+    let phase = 0;
+
+    function resizeEq() {
+      eqCanvas.width = eqCanvas.clientWidth || 400;
+      eqCanvas.height = eqCanvas.clientHeight || 54;
+    }
+    window.addEventListener('resize', resizeEq);
+    resizeEq();
+
+    function drawEq() {
+      const w = eqCanvas.width;
+      const h = eqCanvas.height;
+      eqCtx.clearRect(0, 0, w, h);
+
+      const bars = 28;
+      const gap = 4;
+      const barW = Math.max(3, (w - gap * (bars + 1)) / bars);
+      phase += isPlaying ? 0.12 : 0.02;
+
+      if (analyser && freqData && isPlaying) {
+        analyser.getByteFrequencyData(freqData);
+      }
+
+      for (let i = 0; i < bars; i++) {
+        let norm = 0.08;
+        if (isPlaying) {
+          if (analyser && freqData) {
+            const bin = Math.min(freqData.length - 1, Math.floor((i / bars) * freqData.length));
+            norm = Math.max(0.12, freqData[bin] / 255);
+          } else {
+            norm = 0.25 + 0.65 * Math.abs(Math.sin(phase + i * 0.42) * Math.cos(phase * 0.6 - i * 0.2));
+          }
+        } else {
+          norm = 0.08 + 0.04 * Math.sin(phase + i * 0.5);
+        }
+
+        const barH = Math.max(4, norm * (h - 10));
+        const x = gap + i * (barW + gap);
+        const y = h - barH - 4;
+
+        eqCtx.fillStyle = isPlaying
+          ? `hsla(${184 + i * 1.4}, 100%, 60%, 0.88)`
+          : 'rgba(0, 240, 255, 0.24)';
+        eqCtx.fillRect(x, y, barW, barH);
+      }
+
+      requestAnimationFrame(drawEq);
+    }
+
+    drawEq();
+  }
 }
 
