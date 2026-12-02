@@ -4,7 +4,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  initHoloBackground();
+  initRedWaveBackground();
   initHeroCanvas();
   initLabCanvas();
   initNavScroll();
@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
   init3DViewer();
   initArtworkWidget();
   initVinylPlayer();
+  initDragonFire();
 });
 
 /* ==========================================================================
@@ -1204,152 +1205,720 @@ function initVinylPlayer() {
 
 
 /* ==========================================================================
-   HOTWAVE HOLOGRAPHIC BACKGROUND — Scroll-Reactive Iridescent Canvas
+   RED & BLACK MOVING WAVES WALLPAPER — Autonomous Flowing Canvas Background
    ========================================================================== */
-function initHoloBackground() {
-  const canvas = document.getElementById('holo-canvas');
+function initRedWaveBackground() {
+  const canvas = document.getElementById('red-wave-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
 
-  // --- State ---
-  let W = window.innerWidth, H = window.innerHeight;
-  let currentHue = 200;      // current interpolated hue (0-360)
-  let targetHue  = 200;      // scroll-driven target hue
+  let W = window.innerWidth;
+  let H = window.innerHeight;
   let time = 0;
 
-  // Hotwave color stops that cycle as user scrolls:
-  // top → electric cyan  |  25% → magenta/rose  |  50% → electric green
-  // 75% → gold/amber     |  bottom → violet
-  const HUE_STOPS = [200, 320, 140, 45, 280];
+  // Layered waves: alternating glowing red crests over deep pitch-black swells
+  const waves = [
+    { yRatio: 0.16, amp1: 34, amp2: 18, freq1: 0.0028, freq2: 0.0061, speed1: 0.55, speed2: 0.85, phase: 0.0, crestAlpha: 0.55, redTop: 'rgba(130, 6, 18, 0.55)', redMid: 'rgba(55, 0, 8, 0.72)' },
+    { yRatio: 0.28, amp1: 42, amp2: 22, freq1: 0.0024, freq2: 0.0052, speed1: -0.48, speed2: 0.72, phase: 1.4, crestAlpha: 0.65, redTop: 'rgba(185, 12, 28, 0.62)', redMid: 'rgba(72, 0, 10, 0.80)' },
+    { yRatio: 0.41, amp1: 48, amp2: 26, freq1: 0.0021, freq2: 0.0048, speed1: 0.62, speed2: -0.64, phase: 2.7, crestAlpha: 0.78, redTop: 'rgba(225, 18, 38, 0.68)', redMid: 'rgba(92, 0, 14, 0.84)' },
+    { yRatio: 0.54, amp1: 52, amp2: 24, freq1: 0.0026, freq2: 0.0056, speed1: -0.58, speed2: 0.90, phase: 3.9, crestAlpha: 0.85, redTop: 'rgba(245, 22, 42, 0.72)', redMid: 'rgba(105, 2, 16, 0.86)' },
+    { yRatio: 0.67, amp1: 46, amp2: 28, freq1: 0.0020, freq2: 0.0044, speed1: 0.72, speed2: -0.78, phase: 5.1, crestAlpha: 0.90, redTop: 'rgba(255, 28, 48, 0.75)', redMid: 'rgba(110, 0, 15, 0.90)' },
+    { yRatio: 0.79, amp1: 40, amp2: 20, freq1: 0.0029, freq2: 0.0063, speed1: -0.68, speed2: 0.82, phase: 0.9, crestAlpha: 0.80, redTop: 'rgba(205, 14, 32, 0.70)', redMid: 'rgba(65, 0, 10, 0.92)' },
+    { yRatio: 0.90, amp1: 32, amp2: 16, freq1: 0.0033, freq2: 0.0070, speed1: 0.80, speed2: -0.95, phase: 2.2, crestAlpha: 0.70, redTop: 'rgba(165, 8, 22, 0.68)', redMid: 'rgba(35, 0, 5, 0.95)' }
+  ];
 
-  // ---- Resize ----
+  // Subtle floating crimson embers in the dark backdrop
+  const embers = Array.from({ length: 28 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: Math.random() * 1.6 + 0.6,
+    vy: Math.random() * 0.00045 + 0.00018,
+    vx: (Math.random() - 0.5) * 0.00025,
+    alpha: Math.random() * 0.45 + 0.15,
+    phase: Math.random() * Math.PI * 2
+  }));
+
   function resize() {
-    W = canvas.width  = window.innerWidth;
-    H = canvas.height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   resize();
   window.addEventListener('resize', resize);
 
-  // ---- Scroll → hue mapping ----
-  function onScroll() {
-    const scrollMax = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = scrollMax > 0 ? window.scrollY / scrollMax : 0; // 0..1
-
-    // Interpolate between hue stops
-    const seg   = pct * (HUE_STOPS.length - 1);
-    const lo    = Math.floor(seg);
-    const hi    = Math.min(lo + 1, HUE_STOPS.length - 1);
-    const t     = seg - lo;
-
-    // Shortest-path hue interpolation
-    let h0 = HUE_STOPS[lo], h1 = HUE_STOPS[hi];
-    let diff = ((h1 - h0 + 540) % 360) - 180;
-    targetHue = ((h0 + diff * t) + 360) % 360;
-
-    // Update CSS custom property for the rest of the UI
-    document.documentElement.style.setProperty('--hw-hue', Math.round(targetHue));
-
-    // Update sidebar scroll indicator if present
-    const pills = document.querySelectorAll('#holo-scroll-label span');
-    const activePill = Math.round(pct * (pills.length - 1));
-    pills.forEach((p, i) => p.classList.toggle('active', i === activePill));
+  function evalWaveY(w, x, t) {
+    const base = w.yRatio * H + Math.sin(t * 0.45 + w.phase) * 14;
+    return (
+      base +
+      Math.sin(x * w.freq1 + t * w.speed1 + w.phase) * w.amp1 +
+      Math.cos(x * w.freq2 - t * w.speed2 + w.phase * 1.6) * w.amp2 +
+      Math.sin(x * (w.freq1 * 0.55) - t * (w.speed1 * 0.65) + w.phase * 0.7) * (w.amp2 * 0.65)
+    );
   }
 
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll(); // init
-
-  // ---- Build sidebar scroll indicator ----
-  const indicator = document.createElement('div');
-  indicator.id = 'holo-scroll-label';
-  const INDICATOR_COUNT = 12;
-  for (let i = 0; i < INDICATOR_COUNT; i++) {
-    const s = document.createElement('span');
-    const h = (i / INDICATOR_COUNT) * 360;
-    s.style.background = `hsl(${h}, 90%, 65%)`;
-    if (i === 0) s.classList.add('active');
-    indicator.appendChild(s);
-  }
-  document.body.appendChild(indicator);
-
-  // ---- Draw holographic canvas ----
-  //  Layers:
-  //  1. Dark base  2. Plasma blobs  3. Scan-line shimmer  4. Foil diffraction
   function draw() {
-    time += 0.008;
+    time += 0.014;
 
-    // Smooth hue interpolation (ease toward target)
-    currentHue += (targetHue - currentHue) * 0.04;
-
-    ctx.clearRect(0, 0, W, H);
-
-    // --- 1. Deep background ---
-    ctx.fillStyle = '#020204';
+    // 1. Pitch-black base with subtle deep crimson top-to-bottom depth
+    const baseGrad = ctx.createLinearGradient(0, 0, 0, H);
+    baseGrad.addColorStop(0, '#020001');
+    baseGrad.addColorStop(0.5, '#070002');
+    baseGrad.addColorStop(1, '#010001');
+    ctx.fillStyle = baseGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // --- 2. Plasma blobs (3 animated radial gradients) ---
-    const blobs = [
-      { x: 0.2, y: 0.15, r: 0.55, hOff: 0   },
-      { x: 0.8, y: 0.6,  r: 0.45, hOff: 110 },
-      { x: 0.5, y: 0.9,  r: 0.50, hOff: 220 },
-    ];
-
-    blobs.forEach((b, i) => {
-      const bx = (b.x + Math.sin(time * 0.5 + i * 2.1) * 0.08) * W;
-      const by = (b.y + Math.cos(time * 0.4 + i * 1.7) * 0.07) * H;
-      const br = b.r * Math.max(W, H);
-      const bh = (currentHue + b.hOff) % 360;
-
-      const g = ctx.createRadialGradient(bx, by, 0, bx, by, br);
-      g.addColorStop(0,    `hsla(${bh}, 90%, 60%, 0.10)`);
-      g.addColorStop(0.4,  `hsla(${(bh+40)%360}, 85%, 55%, 0.06)`);
-      g.addColorStop(1,    `hsla(${(bh+90)%360}, 70%, 40%, 0)`);
-
-      ctx.fillStyle = g;
+    // 2. Ambient moving crimson glow pockets behind the waves
+    for (let i = 0; i < 3; i++) {
+      const gx = (0.2 + i * 0.3 + Math.sin(time * 0.35 + i * 2.1) * 0.12) * W;
+      const gy = (0.3 + i * 0.22 + Math.cos(time * 0.28 + i * 1.7) * 0.1) * H;
+      const gr = Math.max(W, H) * 0.45;
+      const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+      glow.addColorStop(0, 'rgba(180, 10, 26, 0.16)');
+      glow.addColorStop(0.5, 'rgba(90, 0, 12, 0.08)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
       ctx.fillRect(0, 0, W, H);
+    }
+
+    // 3. Layered Red & Black Rolling Waves
+    const step = Math.max(12, Math.floor(W / 90));
+    waves.forEach((w, idx) => {
+      const pts = [];
+      let minY = H;
+      for (let x = 0; x <= W + step; x += step) {
+        const y = evalWaveY(w, x, time);
+        if (y < minY) minY = y;
+        pts.push({ x, y });
+      }
+
+      // Fill wave body: glowing red crest fading down into deep pitch-black wave trough
+      ctx.beginPath();
+      ctx.moveTo(0, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        const prev = pts[i - 1];
+        const curr = pts[i];
+        const midX = (prev.x + curr.x) * 0.5;
+        const midY = (prev.y + curr.y) * 0.5;
+        ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
+      }
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+
+      const fillHeight = Math.max(140, H * 0.28);
+      const grad = ctx.createLinearGradient(0, minY, 0, Math.min(H, minY + fillHeight));
+      grad.addColorStop(0, w.redTop);
+      grad.addColorStop(0.26, w.redMid);
+      grad.addColorStop(0.68, 'rgba(14, 1, 4, 0.94)');
+      grad.addColorStop(1, '#020001');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Glowing red wave crest line
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        const prev = pts[i - 1];
+        const curr = pts[i];
+        const midX = (prev.x + curr.x) * 0.5;
+        const midY = (prev.y + curr.y) * 0.5;
+        ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
+      }
+      ctx.strokeStyle = `rgba(255, 36, 56, ${w.crestAlpha})`;
+      ctx.lineWidth = idx % 2 === 0 ? 1.8 : 2.4;
+      ctx.shadowColor = 'rgba(255, 20, 42, 0.85)';
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+      ctx.restore();
     });
 
-    // --- 3. Hotwave diagonal shimmer bands ---
-    const bandCount = 6;
-    for (let i = 0; i < bandCount; i++) {
-      const phase = (time * 18 + i * (H / bandCount)) % (H + 200) - 100;
-      const bh    = (currentHue + i * 40) % 360;
-      const alpha = 0.025 + 0.015 * Math.sin(time * 1.2 + i);
+    // 4. Drifting crimson ember motes
+    embers.forEach((e) => {
+      e.y -= e.vy;
+      e.x += e.vx + Math.sin(time + e.phase) * 0.00012;
+      if (e.y < -0.02) {
+        e.y = 1.02;
+        e.x = Math.random();
+      }
+      if (e.x < 0) e.x = 1;
+      if (e.x > 1) e.x = 0;
 
-      const g = ctx.createLinearGradient(0, phase - 60, W, phase + 60);
-      g.addColorStop(0,    'transparent');
-      g.addColorStop(0.3,  `hsla(${bh}, 100%, 72%, ${alpha})`);
-      g.addColorStop(0.5,  `hsla(${(bh+30)%360}, 100%, 78%, ${alpha * 1.4})`);
-      g.addColorStop(0.7,  `hsla(${(bh+60)%360}, 100%, 72%, ${alpha})`);
-      g.addColorStop(1,    'transparent');
-
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-    }
-
-    // --- 4. Foil diffraction grid (fine horizontal lines) ---
-    ctx.save();
-    for (let y = 0; y < H; y += 3) {
-      const linePct = y / H;
-      const lh = (currentHue + linePct * 180 + time * 15) % 360;
-      const alpha = 0.012 + 0.006 * Math.sin(time * 2 + y * 0.04);
-      ctx.strokeStyle = `hsla(${lh}, 90%, 70%, ${alpha})`;
-      ctx.lineWidth = 0.5;
+      const pulse = 0.65 + 0.35 * Math.sin(time * 2.5 + e.phase);
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(W, y);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // --- 5. Edge vignette to keep content readable ---
-    const vg = ctx.createRadialGradient(W/2, H/2, H*0.2, W/2, H/2, H*0.9);
-    vg.addColorStop(0, 'transparent');
-    vg.addColorStop(1, 'rgba(2,2,4,0.70)');
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, W, H);
+      ctx.arc(e.x * W, e.y * H, e.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 50, 70, ${e.alpha * pulse})`;
+      ctx.fill();
+    });
 
     requestAnimationFrame(draw);
   }
 
   draw();
+}
+
+/* ==========================================================================
+   BOTTOM DRAGON LAIR // ANIMATED DRAGON BREATHING BLUE FIRE
+   ========================================================================== */
+function initDragonFire() {
+  const section = document.getElementById('dragon-lair');
+  const canvas = document.getElementById('dragon-canvas');
+  if (!section || !canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  let W = section.clientWidth || window.innerWidth;
+  let H = section.clientHeight || 340;
+  let time = 0;
+  let roarBoost = 0;
+  const fireParticles = [];
+  const sparkParticles = [];
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = section.clientWidth || window.innerWidth;
+    H = section.clientHeight || 340;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(resize).observe(section);
+  }
+
+  section.addEventListener('click', () => {
+    roarBoost = 1.0;
+    if (typeof playTone === 'function') {
+      playTone(110, 0.25, 'sawtooth', 0.08);
+    }
+  });
+
+  function spawnFire(mouthX, mouthY, s, intensity) {
+    const flameCount = Math.floor(4 + intensity * 8);
+    for (let i = 0; i < flameCount; i++) {
+      const spread = (Math.random() - 0.44) * (0.28 + intensity * 0.24);
+      const speed = (6.2 + Math.random() * 6.8) * s * (0.55 + intensity * 0.65);
+      fireParticles.push({
+        x: mouthX + (Math.random() - 0.5) * 6 * s,
+        y: mouthY + (Math.random() - 0.5) * 5 * s,
+        vx: Math.cos(spread) * speed,
+        vy: Math.sin(spread) * speed,
+        size: (10 + Math.random() * 14) * s * (0.7 + intensity * 0.45),
+        maxLife: 24 + Math.random() * 24 + intensity * 14,
+        life: 0,
+        turbulence: (Math.random() - 0.5) * 0.32,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    const sparkCount = Math.floor(1 + intensity * 3);
+    for (let i = 0; i < sparkCount; i++) {
+      const spread = (Math.random() - 0.48) * 0.45;
+      const speed = (8.5 + Math.random() * 9.5) * s * (0.6 + intensity * 0.6);
+      sparkParticles.push({
+        x: mouthX,
+        y: mouthY,
+        vx: Math.cos(spread) * speed,
+        vy: Math.sin(spread) * speed,
+        size: (1.3 + Math.random() * 2.2) * s,
+        maxLife: 30 + Math.random() * 35,
+        life: 0
+      });
+    }
+  }
+
+  function drawDragon(baseX, baseY, s, t, intensity, jawOpen) {
+    const headBob = Math.sin(t * 2.2) * 3.2 - intensity * 2.0;
+    const headForward = intensity * 4.5;
+    const wingFlap = Math.sin(t * 1.55) * 10 + intensity * 5;
+    const tailWave = Math.sin(t * 2.0) * 8;
+
+    const headX = baseX + (66 + headForward) * s;
+    const headY = baseY + (-132 + headBob) * s;
+    const headTilt = -0.07 - intensity * 0.09;
+
+    // Exact mouth coordinates inside open jaws
+    const mxLocal = 34;
+    const myLocal = 7;
+    const mouthX = headX + (mxLocal * Math.cos(headTilt) - myLocal * Math.sin(headTilt)) * s;
+    const mouthY = headY + (mxLocal * Math.sin(headTilt) + myLocal * Math.cos(headTilt)) * s;
+
+    ctx.save();
+
+    // --- 0. Rocky obsidian ground ledge beneath the dragon ---
+    const groundGrad = ctx.createLinearGradient(0, baseY - 12 * s, 0, H);
+    groundGrad.addColorStop(0, 'rgba(10, 12, 18, 0.95)');
+    groundGrad.addColorStop(1, '#020308');
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, baseY + 6 * s);
+    ctx.quadraticCurveTo(baseX - 150 * s, baseY - 6 * s, baseX - 50 * s, baseY + 2 * s);
+    ctx.quadraticCurveTo(baseX + 20 * s, baseY - 5 * s, baseX + 115 * s, baseY + 5 * s);
+    ctx.lineTo(W, baseY + 12 * s);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fillStyle = groundGrad;
+    ctx.fill();
+
+    // --- 1. Back Wing (darker silhouette behind torso) ---
+    ctx.save();
+    ctx.translate(baseX, baseY);
+    ctx.scale(s, s);
+
+    ctx.beginPath();
+    ctx.moveTo(-16, -92);
+    ctx.quadraticCurveTo(-55, -172 + wingFlap * 0.6, -112, -208 + wingFlap);
+    ctx.lineTo(-162, -148 + wingFlap * 0.7);
+    ctx.quadraticCurveTo(-132, -135 + wingFlap * 0.4, -124, -108 + wingFlap * 0.3);
+    ctx.quadraticCurveTo(-96, -106, -84, -84);
+    ctx.quadraticCurveTo(-58, -78, -32, -52);
+    ctx.closePath();
+    ctx.fillStyle = '#06070c';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 36, 56, 0.25)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // --- 2. Sweeping Spiked Tail ---
+    ctx.beginPath();
+    ctx.moveTo(-48, -34);
+    ctx.bezierCurveTo(-90, -18, -138, -2 + tailWave * 0.4, -196, -48 + tailWave * 1.4);
+    ctx.lineTo(-214, -58 + tailWave * 1.5);
+    ctx.lineTo(-194, -36 + tailWave * 1.3);
+    ctx.bezierCurveTo(-132, 12 + tailWave * 0.4, -82, -2, -38, -14);
+    ctx.closePath();
+    const tailGrad = ctx.createLinearGradient(-210, -50, -30, -10);
+    tailGrad.addColorStop(0, '#10131e');
+    tailGrad.addColorStop(1, '#090b12');
+    ctx.fillStyle = tailGrad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 42, 62, 0.32)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Dorsal tail spikes
+    const tailSpikes = [
+      { x: -78, y: -22, dx: -10, dy: -16 },
+      { x: -108, y: -15 + tailWave * 0.2, dx: -10, dy: -16 },
+      { x: -140, y: -18 + tailWave * 0.45, dx: -12, dy: -15 },
+      { x: -170, y: -32 + tailWave * 0.9, dx: -12, dy: -14 }
+    ];
+    tailSpikes.forEach(sp => {
+      ctx.beginPath();
+      ctx.moveTo(sp.x - 5, sp.y + 3);
+      ctx.lineTo(sp.x + sp.dx, sp.y + sp.dy);
+      ctx.lineTo(sp.x + 6, sp.y + 4);
+      ctx.closePath();
+      ctx.fillStyle = '#181e2c';
+      ctx.fill();
+    });
+
+    // --- 3. Hind Leg ---
+    ctx.beginPath();
+    ctx.moveTo(-46, -42);
+    ctx.quadraticCurveTo(-14, -36, -16, -18);
+    ctx.lineTo(-34, -8);
+    ctx.lineTo(-14, 1);
+    ctx.lineTo(-42, 1);
+    ctx.lineTo(-54, -14);
+    ctx.quadraticCurveTo(-60, -28, -46, -42);
+    ctx.closePath();
+    ctx.fillStyle = '#090b12';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 42, 62, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // --- 4. Muscular Torso & Curved S-Neck ---
+    const bodyGrad = ctx.createLinearGradient(-45, -135, 75, 0);
+    bodyGrad.addColorStop(0, '#090b12');
+    bodyGrad.addColorStop(0.55, '#131826');
+    bodyGrad.addColorStop(1, '#10182b');
+
+    ctx.beginPath();
+    ctx.moveTo(-50, -34);
+    ctx.bezierCurveTo(-34, -76, -8, -98, 22, -92);
+    ctx.bezierCurveTo(38, -112, 46, -126, 62 + headForward, -134 + headBob);
+    ctx.lineTo(76 + headForward, -120 + headBob);
+    ctx.bezierCurveTo(60, -96, 54, -70, 42, -46);
+    ctx.bezierCurveTo(28, -22, 0, -10, -42, -14);
+    ctx.closePath();
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    // Crimson rim-light along dragon spine + blue fire rim along chest
+    ctx.strokeStyle = 'rgba(255, 45, 65, 0.35)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Neck & spine dorsal spikes
+    const backSpikes = [
+      { x: 46 + headForward * 0.6, y: -120 + headBob * 0.7, dx: -16, dy: -12 },
+      { x: 34 + headForward * 0.3, y: -102 + headBob * 0.4, dx: -16, dy: -10 },
+      { x: 20, y: -88, dx: -15, dy: -12 },
+      { x: 2, y: -84, dx: -14, dy: -14 },
+      { x: -16, y: -74, dx: -14, dy: -14 },
+      { x: -34, y: -56, dx: -13, dy: -13 }
+    ];
+    backSpikes.forEach(sp => {
+      ctx.beginPath();
+      ctx.moveTo(sp.x - 4, sp.y + 4);
+      ctx.lineTo(sp.x + sp.dx, sp.y + sp.dy);
+      ctx.lineTo(sp.x + 5, sp.y - 2);
+      ctx.closePath();
+      ctx.fillStyle = '#1b2234';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 50, 70, 0.4)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    });
+
+    // Glowing Blue Energy Vents along Throat & Chest
+    const ventAlpha = 0.35 + intensity * 0.65;
+    ctx.save();
+    ctx.strokeStyle = `rgba(0, 240, 255, ${ventAlpha})`;
+    ctx.shadowColor = '#00f0ff';
+    ctx.shadowBlur = 12 * intensity + 4;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+
+    [
+      [58 + headForward * 0.7, -108 + headBob * 0.6, 52 + headForward * 0.5, -92 + headBob * 0.4],
+      [48 + headForward * 0.4, -84 + headBob * 0.3, 42, -68],
+      [38, -58, 30, -44]
+    ].forEach(([x1, y1, x2, y2]) => {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // --- 5. Clawed Foreleg ---
+    ctx.beginPath();
+    ctx.moveTo(18, -52);
+    ctx.quadraticCurveTo(32, -32, 22, -16);
+    ctx.lineTo(36, -4);
+    ctx.lineTo(54, 1);
+    ctx.lineTo(24, 2);
+    ctx.lineTo(8, -14);
+    ctx.quadraticCurveTo(4, -34, 18, -52);
+    ctx.closePath();
+    ctx.fillStyle = '#0d111c';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0, 220, 255, 0.35)';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    // --- 6. Front Dragon Wing (hero silhouette & veins) ---
+    const wristX = -46;
+    const wristY = -182 + wingFlap * 1.15;
+    const tip1X = -148;
+    const tip1Y = -194 + wingFlap * 1.3;
+    const tip2X = -168;
+    const tip2Y = -126 + wingFlap * 0.75;
+    const tip3X = -124;
+    const tip3Y = -80 + wingFlap * 0.35;
+
+    ctx.beginPath();
+    ctx.moveTo(-6, -84);
+    ctx.quadraticCurveTo(-24, -142, wristX, wristY);
+    ctx.lineTo(tip1X, tip1Y);
+    ctx.quadraticCurveTo(-142, -156 + wingFlap, tip2X, tip2Y);
+    ctx.quadraticCurveTo(-136, -108 + wingFlap * 0.5, tip3X, tip3Y);
+    ctx.quadraticCurveTo(-78, -82, -26, -54);
+    ctx.closePath();
+
+    const wingGrad = ctx.createLinearGradient(wristX, wristY, -10, -60);
+    wingGrad.addColorStop(0, 'rgba(34, 8, 16, 0.90)');
+    wingGrad.addColorStop(0.55, 'rgba(14, 10, 18, 0.92)');
+    wingGrad.addColorStop(1, 'rgba(8, 12, 22, 0.95)');
+    ctx.fillStyle = wingGrad;
+    ctx.fill();
+
+    // Wing bone frame & finger struts
+    ctx.strokeStyle = '#242c42';
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-6, -84);
+    ctx.quadraticCurveTo(-24, -142, wristX, wristY);
+    ctx.lineTo(tip1X, tip1Y);
+    ctx.moveTo(wristX, wristY);
+    ctx.lineTo(tip2X, tip2Y);
+    ctx.moveTo(wristX, wristY);
+    ctx.lineTo(tip3X, tip3Y);
+    ctx.stroke();
+
+    // Wing thumb claw + crimson rim highlight
+    ctx.beginPath();
+    ctx.moveTo(wristX, wristY);
+    ctx.lineTo(wristX + 10, wristY - 14);
+    ctx.lineTo(wristX + 5, wristY + 2);
+    ctx.closePath();
+    ctx.fillStyle = '#94a3b8';
+    ctx.fill();
+
+    ctx.restore();
+
+    // --- 7. Detailed Dragon Head & Articulated Jaw ---
+    ctx.save();
+    ctx.translate(headX, headY);
+    ctx.scale(s, s);
+    ctx.rotate(headTilt);
+
+    // Swept-back twin horns
+    ctx.beginPath();
+    ctx.moveTo(-2, -14);
+    ctx.quadraticCurveTo(-30, -34, -64, -44);
+    ctx.quadraticCurveTo(-34, -22, -10, -4);
+    ctx.closePath();
+    ctx.fillStyle = '#1d2436';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-6, -2);
+    ctx.quadraticCurveTo(-26, -12, -46, -18);
+    ctx.quadraticCurveTo(-24, -3, -8, 6);
+    ctx.closePath();
+    ctx.fillStyle = '#151a28';
+    ctx.fill();
+
+    // Glowing Blue Inner Throat Fire Source
+    const throatGlow = ctx.createRadialGradient(26, 6, 1, 28, 6, 26);
+    throatGlow.addColorStop(0, `rgba(255, 255, 255, ${0.7 + intensity * 0.3})`);
+    throatGlow.addColorStop(0.35, `rgba(0, 240, 255, ${0.65 + intensity * 0.35})`);
+    throatGlow.addColorStop(1, 'rgba(0, 100, 255, 0)');
+    ctx.fillStyle = throatGlow;
+    ctx.beginPath();
+    ctx.arc(28, 6, 26, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lower Jaw (hinged at (2, 7))
+    ctx.save();
+    ctx.translate(2, 7);
+    ctx.rotate(jawOpen);
+
+    ctx.beginPath();
+    ctx.moveTo(-6, -3);
+    ctx.lineTo(54, 1);
+    ctx.lineTo(48, 9);
+    ctx.quadraticCurveTo(18, 12, -8, 9);
+    ctx.closePath();
+    ctx.fillStyle = '#121826';
+    ctx.fill();
+    ctx.strokeStyle = `rgba(0, 240, 255, ${0.4 + intensity * 0.4})`;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    // Lower fangs
+    ctx.fillStyle = '#d8f8ff';
+    [18, 30, 42, 50].forEach((fx, idx) => {
+      const fh = idx === 3 ? 7 : 5;
+      ctx.beginPath();
+      ctx.moveTo(fx - 2.2, 0);
+      ctx.lineTo(fx, -fh);
+      ctx.lineTo(fx + 2.2, 0);
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Upper Skull & Snout
+    ctx.beginPath();
+    ctx.moveTo(-12, 4);
+    ctx.quadraticCurveTo(-8, -16, 12, -18);
+    ctx.lineTo(24, -14);
+    ctx.lineTo(54, -10);
+    ctx.lineTo(58, -16); // nasal horn
+    ctx.lineTo(62, -8);
+    ctx.lineTo(68, 0);   // hooked snout tip
+    ctx.lineTo(62, 5);
+    ctx.lineTo(10, 4);
+    ctx.closePath();
+
+    const skullGrad = ctx.createLinearGradient(-10, -18, 66, 5);
+    skullGrad.addColorStop(0, '#121726');
+    skullGrad.addColorStop(0.6, '#1a2236');
+    skullGrad.addColorStop(1, '#243554');
+    ctx.fillStyle = skullGrad;
+    ctx.fill();
+    ctx.strokeStyle = `rgba(0, 240, 255, ${0.45 + intensity * 0.45})`;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Upper fangs
+    ctx.fillStyle = '#e6fbff';
+    [20, 32, 44, 56, 63].forEach((fx, idx) => {
+      const fh = idx >= 3 ? 7.5 : 5;
+      ctx.beginPath();
+      ctx.moveTo(fx - 2.2, 3.5);
+      ctx.lineTo(fx, 3.5 + fh);
+      ctx.lineTo(fx + 2.2, 3.5);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Glowing Blue Nostril Flare
+    ctx.beginPath();
+    ctx.arc(57, -4, 1.8, 0, Math.PI * 2);
+    ctx.fillStyle = '#00f0ff';
+    ctx.fill();
+
+    // Fierce Glowing Ice-Blue Eye
+    ctx.save();
+    ctx.shadowColor = '#00f0ff';
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.moveTo(10, -8);
+    ctx.quadraticCurveTo(17, -13, 24, -8);
+    ctx.quadraticCurveTo(17, -4, 10, -8);
+    ctx.closePath();
+    ctx.fillStyle = '#6cf7ff';
+    ctx.fill();
+
+    // White-hot eye core & vertical slit pupil
+    ctx.beginPath();
+    ctx.arc(17, -8, 2.3, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+    ctx.restore();
+
+    return { mouthX, mouthY };
+  }
+
+  function drawBlueFireStream(mouthX, mouthY, s, intensity) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 1. Continuous plasma flame core jet from the dragon's open mouth
+    const jetLen = (210 + intensity * 290) * s;
+    const jetGrad = ctx.createLinearGradient(mouthX, mouthY, mouthX + jetLen, mouthY + 25 * s);
+    jetGrad.addColorStop(0, `rgba(255, 255, 255, ${0.75 * intensity + 0.15})`);
+    jetGrad.addColorStop(0.18, `rgba(120, 245, 255, ${0.65 * intensity + 0.1})`);
+    jetGrad.addColorStop(0.5, `rgba(0, 175, 255, ${0.35 * intensity})`);
+    jetGrad.addColorStop(1, 'rgba(0, 60, 255, 0)');
+
+    ctx.beginPath();
+    ctx.moveTo(mouthX, mouthY - 5 * s);
+    ctx.quadraticCurveTo(mouthX + jetLen * 0.45, mouthY - (14 + intensity * 22) * s, mouthX + jetLen, mouthY + 18 * s);
+    ctx.quadraticCurveTo(mouthX + jetLen * 0.45, mouthY + (22 + intensity * 26) * s, mouthX, mouthY + 7 * s);
+    ctx.closePath();
+    ctx.fillStyle = jetGrad;
+    ctx.fill();
+
+    // 2. Volumetric blue fire particles
+    for (let i = fireParticles.length - 1; i >= 0; i--) {
+      const p = fireParticles[i];
+      p.life += 1;
+      if (p.life >= p.maxLife) {
+        fireParticles.splice(i, 1);
+        continue;
+      }
+
+      const progress = p.life / p.maxLife;
+      p.x += p.vx;
+      p.y += p.vy + Math.sin(time * 8 + p.phase) * p.turbulence * s;
+      p.vy -= 0.048 * s; // rising heat buoyancy
+      p.vx *= 0.992;
+
+      const radius = p.size * (0.65 + progress * 2.1);
+      const alpha = (1 - progress) * (0.48 + intensity * 0.35);
+
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+      if (progress < 0.22) {
+        g.addColorStop(0, `rgba(240, 253, 255, ${alpha})`);
+        g.addColorStop(0.45, `rgba(0, 238, 255, ${alpha * 0.85})`);
+        g.addColorStop(1, 'rgba(0, 120, 255, 0)');
+      } else if (progress < 0.58) {
+        g.addColorStop(0, `rgba(60, 230, 255, ${alpha * 0.9})`);
+        g.addColorStop(0.5, `rgba(0, 130, 255, ${alpha * 0.6})`);
+        g.addColorStop(1, 'rgba(0, 45, 220, 0)');
+      } else {
+        g.addColorStop(0, `rgba(18, 105, 255, ${alpha * 0.7})`);
+        g.addColorStop(0.6, `rgba(12, 42, 190, ${alpha * 0.35})`);
+        g.addColorStop(1, 'rgba(5, 15, 90, 0)');
+      }
+
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. Flying blue fire sparks & embers
+    for (let i = sparkParticles.length - 1; i >= 0; i--) {
+      const sp = sparkParticles[i];
+      sp.life += 1;
+      if (sp.life >= sp.maxLife) {
+        sparkParticles.splice(i, 1);
+        continue;
+      }
+      const progress = sp.life / sp.maxLife;
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.vy -= 0.035 * s;
+
+      const alpha = (1 - progress) * 0.95;
+      ctx.fillStyle = progress < 0.4
+        ? `rgba(210, 252, 255, ${alpha})`
+        : `rgba(0, 210, 255, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.size * (1 - progress * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. Blue floor illumination under the flame stream
+    const floorGlowW = Math.max(260, W - mouthX);
+    const floorGlow = ctx.createRadialGradient(
+      mouthX + floorGlowW * 0.35,
+      H - 6 * s,
+      10,
+      mouthX + floorGlowW * 0.35,
+      H - 6 * s,
+      floorGlowW * 0.55
+    );
+    floorGlow.addColorStop(0, `rgba(0, 220, 255, ${0.14 + intensity * 0.22})`);
+    floorGlow.addColorStop(0.5, `rgba(0, 95, 255, ${0.07 + intensity * 0.12})`);
+    floorGlow.addColorStop(1, 'rgba(0, 20, 90, 0)');
+    ctx.fillStyle = floorGlow;
+    ctx.fillRect(mouthX - 40 * s, H - 150 * s, floorGlowW + 80 * s, 150 * s);
+
+    ctx.restore();
+  }
+
+  function animate() {
+    time += 0.016;
+    roarBoost = Math.max(0, roarBoost - 0.012);
+
+    // Smooth autonomous breathing cycle: continuous blue flame surging into full roars
+    const waveCycle = (Math.sin(time * 0.95) + 1) * 0.5; // 0..1
+    const rawIntensity = 0.38 + Math.pow(waveCycle, 1.35) * 0.62;
+    const intensity = Math.min(1.0, Math.max(rawIntensity, roarBoost));
+    const jawOpen = 0.22 + intensity * 0.38;
+
+    const s = Math.max(0.55, Math.min(1.15, Math.min(H / 295, W / 720)));
+    const baseX = Math.max(135 * s, Math.min(W * 0.25, 310));
+    const baseY = H - 18 * s;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const { mouthX, mouthY } = drawDragon(baseX, baseY, s, time, intensity, jawOpen);
+    spawnFire(mouthX, mouthY, s, intensity);
+    drawBlueFireStream(mouthX, mouthY, s, intensity);
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
 }

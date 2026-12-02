@@ -47,33 +47,20 @@
 }
 
 /* ==========================================================================
-   HOTWAVE HOLOGRAPHIC THEME — Scroll-Reactive Iridescent Background
+   RED & BLACK MOVING WAVES WALLPAPER
    ========================================================================== */
 
-:root {
-  /* Hotwave palette — dynamic accent cycling */
-  --hw-hue: 200;                        /* JS updates this via scroll */
-  --hw-sat: 90%;
-  --hw-lit: 55%;
-  --hw-accent: hsl(var(--hw-hue), var(--hw-sat), var(--hw-lit));
-  --hw-accent-alt: hsl(calc(var(--hw-hue) + 60), var(--hw-sat), var(--hw-lit));
-  --hw-accent-tri: hsl(calc(var(--hw-hue) + 120), var(--hw-sat), var(--hw-lit));
-  --hw-glow: hsl(var(--hw-hue), 100%, 70%);
-  --hw-stripe: hsl(calc(var(--hw-hue) + 180), 85%, 65%);
-}
-
-/* Fixed holographic canvas behind everything */
-#holo-canvas {
+#red-wave-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: -2;
   pointer-events: none;
-  opacity: 1;
+  display: block;
 }
 
-/* Hotwave gradient overlay — tints the whole page with the scroll hue */
+/* Subtle crimson-black atmospheric vignette so foreground text stays crisp */
 body::before {
   content: '';
   position: fixed;
@@ -81,182 +68,8 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 120% 70% at 50% 0%,
-      hsla(var(--hw-hue), 90%, 60%, 0.08) 0%,
-      transparent 65%),
-    radial-gradient(ellipse 80% 50% at 20% 100%,
-      hsla(calc(var(--hw-hue) + 90), 85%, 55%, 0.07) 0%,
-      transparent 60%),
-    radial-gradient(ellipse 60% 40% at 80% 50%,
-      hsla(calc(var(--hw-hue) + 180), 80%, 60%, 0.05) 0%,
-      transparent 55%);
-  transition: background 0.6s ease;
-}
-
-/* Hotwave foil shimmer on card surfaces */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    calc(var(--hw-hue) * 0.5deg + 15deg),
-    transparent 0px,
-    hsla(var(--hw-hue), 100%, 70%, 0.018) 1px,
-    transparent 2px,
-    transparent 60px
-  );
-  animation: holo-stripe-drift 8s linear infinite;
-}
-
-@keyframes holo-stripe-drift {
-  0%   { background-position: 0 0; }
-  100% { background-position: 0 240px; }
-}
-
-/* Hotwave scrollbar */
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(
-    180deg,
-    hsl(var(--hw-hue), 90%, 55%) 0%,
-    hsl(calc(var(--hw-hue) + 120), 85%, 55%) 100%
-  ) !important;
-  border: none !important;
-  box-shadow: 0 0 8px hsla(var(--hw-hue), 100%, 65%, 0.6) !important;
-}
-
-/* Hotwave nav accent — glowing border bottom */
-.site-nav {
-  border-bottom-color: hsla(var(--hw-hue), 90%, 65%, 0.3) !important;
-  box-shadow: 0 1px 0 hsla(var(--hw-hue), 90%, 65%, 0.15),
-              0 4px 32px hsla(var(--hw-hue), 90%, 50%, 0.08) !important;
-}
-
-/* Hotwave brand name pulse */
-.nav-brand span:first-child {
-  background: linear-gradient(
-    90deg,
-    hsl(var(--hw-hue), 95%, 72%) 0%,
-    hsl(calc(var(--hw-hue) + 90), 95%, 72%) 50%,
-    hsl(calc(var(--hw-hue) + 180), 95%, 72%) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  background-size: 200% auto;
-  animation: holo-brand-shift 4s linear infinite;
-}
-
-@keyframes holo-brand-shift {
-  0%   { background-position: 0% center; }
-  100% { background-position: 200% center; }
-}
-
-/* Hotwave hero title accent */
-.accent-gradient {
-  background: linear-gradient(
-    90deg,
-    hsl(var(--hw-hue), 100%, 70%) 0%,
-    hsl(calc(var(--hw-hue) + 60), 100%, 70%) 33%,
-    hsl(calc(var(--hw-hue) + 120), 100%, 70%) 66%,
-    hsl(var(--hw-hue), 100%, 70%) 100%
-  ) !important;
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  background-clip: text !important;
-  background-size: 300% auto !important;
-  animation: holo-brand-shift 3s linear infinite !important;
-}
-
-/* Hotwave section dividers glow */
-.section-line {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    hsl(var(--hw-hue), 90%, 60%),
-    hsl(calc(var(--hw-hue) + 120), 90%, 60%),
-    transparent
-  ) !important;
-  animation: holo-brand-shift 5s linear infinite !important;
-  opacity: 0.6;
-}
-
-/* Hotwave card hover glow */
-.work-card:hover,
-.project-card:hover {
-  box-shadow:
-    0 0 0 1px hsla(var(--hw-hue), 90%, 65%, 0.4),
-    0 8px 48px hsla(var(--hw-hue), 90%, 55%, 0.2),
-    0 2px 16px hsla(calc(var(--hw-hue) + 90), 80%, 60%, 0.15) !important;
-  border-color: hsla(var(--hw-hue), 90%, 65%, 0.5) !important;
-  transition: box-shadow 0.4s ease, border-color 0.4s ease !important;
-}
-
-/* Hotwave CTA & nav buttons */
-.nav-cta-btn {
-  border-color: hsla(var(--hw-hue), 90%, 65%, 0.5) !important;
-  color: hsl(var(--hw-hue), 95%, 72%) !important;
-  text-shadow: 0 0 12px hsla(var(--hw-hue), 100%, 70%, 0.5);
-}
-.nav-cta-btn:hover {
-  background: hsla(var(--hw-hue), 90%, 60%, 0.15) !important;
-  box-shadow: 0 0 16px hsla(var(--hw-hue), 90%, 65%, 0.3) !important;
-}
-
-/* Hotwave status indicator pulse */
-.status-indicator {
-  background: hsl(var(--hw-hue), 90%, 60%) !important;
-  box-shadow: 0 0 10px hsl(var(--hw-hue), 90%, 60%) !important;
-  animation: holo-pulse 1.6s ease-in-out infinite !important;
-}
-
-@keyframes holo-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 6px hsl(var(--hw-hue), 90%, 60%); }
-  50%       { opacity: 0.6; transform: scale(1.3); box-shadow: 0 0 18px hsl(calc(var(--hw-hue) + 90), 90%, 70%); }
-}
-
-/* Hotwave vinyl label ring highlight */
-.vinyl-label {
-  box-shadow:
-    0 0 0 2px hsla(var(--hw-hue), 90%, 65%, 0.35),
-    0 0 20px hsla(var(--hw-hue), 90%, 60%, 0.2) !important;
-}
-
-/* Hotwave track pill active state */
-.vinyl-track-pill.active {
-  background: linear-gradient(
-    90deg,
-    hsl(var(--hw-hue), 90%, 25%) 0%,
-    hsl(calc(var(--hw-hue) + 60), 90%, 25%) 100%
-  ) !important;
-  border-color: hsl(var(--hw-hue), 90%, 60%) !important;
-  color: hsl(var(--hw-hue), 95%, 80%) !important;
-}
-
-/* Hotwave hue-label: scroll position indicator strip */
-#holo-scroll-label {
-  position: fixed;
-  right: 1.2rem;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 999;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  pointer-events: none;
-}
-#holo-scroll-label span {
-  display: block;
-  width: 3px;
-  height: 28px;
-  border-radius: 2px;
-  opacity: 0.6;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-#holo-scroll-label span.active {
-  opacity: 1;
-  transform: scaleX(2.5);
+    radial-gradient(ellipse 110% 70% at 50% 0%, rgba(160, 10, 26, 0.12) 0%, transparent 65%),
+    radial-gradient(ellipse 90% 60% at 50% 100%, rgba(10, 0, 4, 0.45) 0%, transparent 70%);
 }
 
 
@@ -270,23 +83,22 @@ html {
   scroll-behavior: smooth;
   color-scheme: dark;
   font-size: 16px;
-  background-color: var(--bg-deep);
+  background-color: #020102;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--bg-deep);
+  background-color: transparent;
   color: var(--text-primary);
   line-height: 1.6;
   overflow-x: hidden;
   position: relative;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-image: 
-    radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.06) 0%, transparent 60%),
+  background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 100% 100%, 48px 48px, 48px 48px;
+  background-size: 48px 48px, 48px 48px;
 }
 
 /* Custom Scrollbar */
@@ -736,7 +548,7 @@ a {
 .lab-section {
   padding: 6rem 0;
   position: relative;
-  background: linear-gradient(180deg, transparent, rgba(5, 8, 15, 0.7) 30%, transparent);
+  background: linear-gradient(180deg, transparent, rgba(8, 2, 4, 0.38) 30%, transparent);
 }
 
 .lab-terminal-card {
@@ -1107,7 +919,7 @@ a {
 .skills-section {
   padding: 6rem 0;
   position: relative;
-  background: linear-gradient(180deg, transparent, rgba(6, 9, 16, 0.7) 40%, transparent);
+  background: linear-gradient(180deg, transparent, rgba(8, 2, 4, 0.38) 40%, transparent);
 }
 
 .skills-grid {
@@ -1276,9 +1088,9 @@ a {
    CONTACT SECTION & FOOTER
    ========================================================================== */
 .contact-section {
-  padding: 7rem 0 4rem;
+  padding: 7rem 0 2.5rem;
   position: relative;
-  background: radial-gradient(circle at 50% 100%, rgba(0, 240, 255, 0.08) 0%, transparent 60%);
+  background: radial-gradient(circle at 50% 100%, rgba(220, 20, 40, 0.08) 0%, transparent 60%);
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -1394,6 +1206,66 @@ a {
   display: flex;
   align-items: center;
   gap: 1.25rem;
+}
+
+/* ==========================================================================
+   BOTTOM DRAGON LAIR // ANIMATED BLUE-FIRE BREATHING DRAGON
+   ========================================================================== */
+.dragon-section {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 30, 52, 0.22);
+  background: linear-gradient(180deg, rgba(2, 1, 2, 0.15) 0%, rgba(2, 2, 6, 0.72) 72%, rgba(0, 12, 28, 0.92) 100%);
+  cursor: pointer;
+  user-select: none;
+}
+
+#dragon-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dragon-hud-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 9999px;
+  background: rgba(4, 10, 22, 0.72);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: rgba(180, 244, 255, 0.85);
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
+
+.dragon-hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00f0ff;
+  box-shadow: 0 0 10px #00f0ff;
+  animation: pulse-glow 1.5s infinite ease-in-out;
+}
+
+@media (max-width: 768px) {
+  .dragon-section {
+    height: 240px;
+  }
+  .dragon-hud-badge {
+    top: 0.65rem;
+    right: 0.75rem;
+    font-size: 0.62rem;
+    padding: 0.25rem 0.6rem;
+  }
 }
 
 /* ==========================================================================
