@@ -10,6 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initNavScroll();
   initFilters();
   initLightbox();
+  initPaperPeel();
+  initDemosHub();
   initEmailCopy();
   initLiveClock();
   initAudioSynth();
@@ -529,7 +531,12 @@ function initLightbox() {
   const viewport2D = document.getElementById('viewport-2d');
   if (viewport2D) {
     viewport2D.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.artwork-view-switcher') || e.target.closest('.fullscreen-exit-btn')) return;
+      if (
+        e.target.closest('.artwork-view-switcher') ||
+        e.target.closest('.fullscreen-exit-btn') ||
+        e.target.closest('.paper-peel-handle') ||
+        e.target.closest('.paper-stage-actions')
+      ) return;
       e.preventDefault();
       openMediaPopup('2d');
     });
@@ -1361,7 +1368,7 @@ function initRedWaveBackground() {
 }
 
 /* ==========================================================================
-   BOTTOM DRAGON LAIR // ANIMATED DRAGON BREATHING BLUE FIRE
+   BOTTOM DRAGON LAIR // CLIMBING CHINESE DRAGON BREATHING FIRE
    ========================================================================== */
 function initDragonFire() {
   const section = document.getElementById('dragon-lair');
@@ -1370,7 +1377,7 @@ function initDragonFire() {
   const ctx = canvas.getContext('2d');
 
   let W = section.clientWidth || window.innerWidth;
-  let H = section.clientHeight || 340;
+  let H = section.clientHeight || 460;
   let time = 0;
   let roarBoost = 0;
   const fireParticles = [];
@@ -1379,7 +1386,7 @@ function initDragonFire() {
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = section.clientWidth || window.innerWidth;
-    H = section.clientHeight || 340;
+    H = section.clientHeight || 460;
     canvas.width = Math.floor(W * dpr);
     canvas.height = Math.floor(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1397,311 +1404,343 @@ function initDragonFire() {
     }
   });
 
-  function spawnFire(mouthX, mouthY, s, intensity) {
-    const flameCount = Math.floor(4 + intensity * 8);
+  function spawnFire(mouthX, mouthY, fireAngle, s, intensity) {
+    const flameCount = Math.floor(5 + intensity * 9);
     for (let i = 0; i < flameCount; i++) {
-      const spread = (Math.random() - 0.44) * (0.28 + intensity * 0.24);
-      const speed = (6.2 + Math.random() * 6.8) * s * (0.55 + intensity * 0.65);
+      const spread = (Math.random() - 0.5) * (0.28 + intensity * 0.24);
+      const angle = fireAngle + spread;
+      const speed = (6.5 + Math.random() * 7.2) * s * (0.58 + intensity * 0.65);
       fireParticles.push({
         x: mouthX + (Math.random() - 0.5) * 6 * s,
-        y: mouthY + (Math.random() - 0.5) * 5 * s,
-        vx: Math.cos(spread) * speed,
-        vy: Math.sin(spread) * speed,
-        size: (10 + Math.random() * 14) * s * (0.7 + intensity * 0.45),
+        y: mouthY + (Math.random() - 0.5) * 6 * s,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: (10 + Math.random() * 14) * s * (0.72 + intensity * 0.45),
         maxLife: 24 + Math.random() * 24 + intensity * 14,
         life: 0,
-        turbulence: (Math.random() - 0.5) * 0.32,
+        turbulence: (Math.random() - 0.5) * 0.35,
         phase: Math.random() * Math.PI * 2
       });
     }
 
-    const sparkCount = Math.floor(1 + intensity * 3);
+    const sparkCount = Math.floor(2 + intensity * 3);
     for (let i = 0; i < sparkCount; i++) {
-      const spread = (Math.random() - 0.48) * 0.45;
-      const speed = (8.5 + Math.random() * 9.5) * s * (0.6 + intensity * 0.6);
+      const angle = fireAngle + (Math.random() - 0.5) * 0.48;
+      const speed = (9.0 + Math.random() * 10.0) * s * (0.6 + intensity * 0.6);
       sparkParticles.push({
         x: mouthX,
         y: mouthY,
-        vx: Math.cos(spread) * speed,
-        vy: Math.sin(spread) * speed,
-        size: (1.3 + Math.random() * 2.2) * s,
-        maxLife: 30 + Math.random() * 35,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: (1.4 + Math.random() * 2.2) * s,
+        maxLife: 32 + Math.random() * 34,
         life: 0
       });
     }
   }
 
-  function drawDragon(baseX, baseY, s, t, intensity, jawOpen) {
-    const headBob = Math.sin(t * 2.2) * 3.2 - intensity * 2.0;
-    const headForward = intensity * 4.5;
-    const wingFlap = Math.sin(t * 1.55) * 10 + intensity * 5;
-    const tailWave = Math.sin(t * 2.0) * 8;
-
-    const headX = baseX + (66 + headForward) * s;
-    const headY = baseY + (-132 + headBob) * s;
-    const headTilt = -0.07 - intensity * 0.09;
-
-    // Exact mouth coordinates inside open jaws
-    const mxLocal = 34;
-    const myLocal = 7;
-    const mouthX = headX + (mxLocal * Math.cos(headTilt) - myLocal * Math.sin(headTilt)) * s;
-    const mouthY = headY + (mxLocal * Math.sin(headTilt) + myLocal * Math.cos(headTilt)) * s;
-
+  function drawClawedLimb(x1, y1, mx, my, x2, y2, s, isFore, flipClaws) {
     ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
-    // --- 0. Rocky obsidian ground ledge beneath the dragon ---
-    const groundGrad = ctx.createLinearGradient(0, baseY - 12 * s, 0, H);
-    groundGrad.addColorStop(0, 'rgba(10, 12, 18, 0.95)');
-    groundGrad.addColorStop(1, '#020308');
+    // Muscular limb
     ctx.beginPath();
-    ctx.moveTo(0, H);
-    ctx.lineTo(0, baseY + 6 * s);
-    ctx.quadraticCurveTo(baseX - 150 * s, baseY - 6 * s, baseX - 50 * s, baseY + 2 * s);
-    ctx.quadraticCurveTo(baseX + 20 * s, baseY - 5 * s, baseX + 115 * s, baseY + 5 * s);
-    ctx.lineTo(W, baseY + 12 * s);
-    ctx.lineTo(W, H);
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(mx, my, x2, y2);
+    ctx.strokeStyle = '#18060b';
+    ctx.lineWidth = (isFore ? 13 : 15) * s;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#330a15';
+    ctx.lineWidth = (isFore ? 7 : 9) * s;
+    ctx.stroke();
+
+    // Elbow / wrist flame tuft
+    ctx.beginPath();
+    ctx.moveTo(mx, my);
+    ctx.lineTo(mx - 14 * s * (flipClaws ? -1 : 1), my + 12 * s);
+    ctx.lineTo(mx - 4 * s * (flipClaws ? -1 : 1), my + 4 * s);
     ctx.closePath();
-    ctx.fillStyle = groundGrad;
+    ctx.fillStyle = '#991b1b';
     ctx.fill();
 
-    // --- 1. Back Wing (darker silhouette behind torso) ---
+    // 4-5 sharp gripping talons
+    const dir = flipClaws ? -1 : 1;
+    [-10, -4, 3, 9].forEach((offset, idx) => {
+      const tx = x2 + offset * 0.55 * s;
+      const ty = y2 + (idx - 1.5) * 3.5 * s;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.quadraticCurveTo(tx + 9 * s * dir, ty - 5 * s, tx + 13 * s * dir, ty + 3 * s);
+      ctx.strokeStyle = '#dbeafe';
+      ctx.lineWidth = 2.0 * s;
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawChineseDragon(pillarX, baseY, s, t, intensity, jawOpen) {
     ctx.save();
-    ctx.translate(baseX, baseY);
-    ctx.scale(s, s);
+
+    // --- 0. Towering Dark Obsidian Mountain Crag that the Dragon Climbs ---
+    const cragTopY = baseY - 375 * s;
+    const cragGrad = ctx.createLinearGradient(pillarX - 90 * s, cragTopY, pillarX + 90 * s, baseY);
+    cragGrad.addColorStop(0, '#141826');
+    cragGrad.addColorStop(0.45, '#0b0c14');
+    cragGrad.addColorStop(1, '#040205');
 
     ctx.beginPath();
-    ctx.moveTo(-16, -92);
-    ctx.quadraticCurveTo(-55, -172 + wingFlap * 0.6, -112, -208 + wingFlap);
-    ctx.lineTo(-162, -148 + wingFlap * 0.7);
-    ctx.quadraticCurveTo(-132, -135 + wingFlap * 0.4, -124, -108 + wingFlap * 0.3);
-    ctx.quadraticCurveTo(-96, -106, -84, -84);
-    ctx.quadraticCurveTo(-58, -78, -32, -52);
+    ctx.moveTo(pillarX - 135 * s, H);
+    ctx.lineTo(pillarX - 96 * s, baseY - 80 * s);
+    ctx.lineTo(pillarX - 74 * s, baseY - 190 * s);
+    ctx.lineTo(pillarX - 58 * s, baseY - 295 * s);
+    ctx.lineTo(pillarX - 18 * s, cragTopY);
+    ctx.lineTo(pillarX + 26 * s, cragTopY + 34 * s);
+    ctx.lineTo(pillarX + 44 * s, baseY - 245 * s);
+    ctx.lineTo(pillarX + 68 * s, baseY - 140 * s);
+    ctx.lineTo(pillarX + 108 * s, baseY - 40 * s);
+    ctx.lineTo(pillarX + 150 * s, H);
     ctx.closePath();
-    ctx.fillStyle = '#06070c';
+    ctx.fillStyle = cragGrad;
     ctx.fill();
     ctx.strokeStyle = 'rgba(255, 36, 56, 0.25)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    // --- 2. Sweeping Spiked Tail ---
-    ctx.beginPath();
-    ctx.moveTo(-48, -34);
-    ctx.bezierCurveTo(-90, -18, -138, -2 + tailWave * 0.4, -196, -48 + tailWave * 1.4);
-    ctx.lineTo(-214, -58 + tailWave * 1.5);
-    ctx.lineTo(-194, -36 + tailWave * 1.3);
-    ctx.bezierCurveTo(-132, 12 + tailWave * 0.4, -82, -2, -38, -14);
-    ctx.closePath();
-    const tailGrad = ctx.createLinearGradient(-210, -50, -30, -10);
-    tailGrad.addColorStop(0, '#10131e');
-    tailGrad.addColorStop(1, '#090b12');
-    ctx.fillStyle = tailGrad;
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 42, 62, 0.32)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    // Dorsal tail spikes
-    const tailSpikes = [
-      { x: -78, y: -22, dx: -10, dy: -16 },
-      { x: -108, y: -15 + tailWave * 0.2, dx: -10, dy: -16 },
-      { x: -140, y: -18 + tailWave * 0.45, dx: -12, dy: -15 },
-      { x: -170, y: -32 + tailWave * 0.9, dx: -12, dy: -14 }
-    ];
-    tailSpikes.forEach(sp => {
-      ctx.beginPath();
-      ctx.moveTo(sp.x - 5, sp.y + 3);
-      ctx.lineTo(sp.x + sp.dx, sp.y + sp.dy);
-      ctx.lineTo(sp.x + 6, sp.y + 4);
-      ctx.closePath();
-      ctx.fillStyle = '#181e2c';
-      ctx.fill();
-    });
-
-    // --- 3. Hind Leg ---
-    ctx.beginPath();
-    ctx.moveTo(-46, -42);
-    ctx.quadraticCurveTo(-14, -36, -16, -18);
-    ctx.lineTo(-34, -8);
-    ctx.lineTo(-14, 1);
-    ctx.lineTo(-42, 1);
-    ctx.lineTo(-54, -14);
-    ctx.quadraticCurveTo(-60, -28, -46, -42);
-    ctx.closePath();
-    ctx.fillStyle = '#090b12';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 42, 62, 0.25)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // --- 4. Muscular Torso & Curved S-Neck ---
-    const bodyGrad = ctx.createLinearGradient(-45, -135, 75, 0);
-    bodyGrad.addColorStop(0, '#090b12');
-    bodyGrad.addColorStop(0.55, '#131826');
-    bodyGrad.addColorStop(1, '#10182b');
-
-    ctx.beginPath();
-    ctx.moveTo(-50, -34);
-    ctx.bezierCurveTo(-34, -76, -8, -98, 22, -92);
-    ctx.bezierCurveTo(38, -112, 46, -126, 62 + headForward, -134 + headBob);
-    ctx.lineTo(76 + headForward, -120 + headBob);
-    ctx.bezierCurveTo(60, -96, 54, -70, 42, -46);
-    ctx.bezierCurveTo(28, -22, 0, -10, -42, -14);
-    ctx.closePath();
-    ctx.fillStyle = bodyGrad;
-    ctx.fill();
-
-    // Crimson rim-light along dragon spine + blue fire rim along chest
-    ctx.strokeStyle = 'rgba(255, 45, 65, 0.35)';
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Neck & spine dorsal spikes
-    const backSpikes = [
-      { x: 46 + headForward * 0.6, y: -120 + headBob * 0.7, dx: -16, dy: -12 },
-      { x: 34 + headForward * 0.3, y: -102 + headBob * 0.4, dx: -16, dy: -10 },
-      { x: 20, y: -88, dx: -15, dy: -12 },
-      { x: 2, y: -84, dx: -14, dy: -14 },
-      { x: -16, y: -74, dx: -14, dy: -14 },
-      { x: -34, y: -56, dx: -13, dy: -13 }
-    ];
-    backSpikes.forEach(sp => {
-      ctx.beginPath();
-      ctx.moveTo(sp.x - 4, sp.y + 4);
-      ctx.lineTo(sp.x + sp.dx, sp.y + sp.dy);
-      ctx.lineTo(sp.x + 5, sp.y - 2);
-      ctx.closePath();
-      ctx.fillStyle = '#1b2234';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 50, 70, 0.4)';
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-    });
+    // Crag edge cyan-blue highlight from the overhead fire
+    ctx.beginPath();
+    ctx.moveTo(pillarX - 18 * s, cragTopY);
+    ctx.lineTo(pillarX + 26 * s, cragTopY + 34 * s);
+    ctx.lineTo(pillarX + 44 * s, baseY - 245 * s);
+    ctx.strokeStyle = `rgba(0, 230, 255, ${0.22 + intensity * 0.45})`;
+    ctx.lineWidth = 2.0 * s;
+    ctx.stroke();
 
-    // Glowing Blue Energy Vents along Throat & Chest
-    const ventAlpha = 0.35 + intensity * 0.65;
+    // --- 1. Climbing Serpentine Spine (Tail at bottom -> S-coiling UP the crag -> Head at top) ---
+    const N = 46;
+    const spine = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N; // 0 = bottom tail, 1 = neck top
+      // Climb height from baseY - 8*s up to baseY - 318*s
+      const climbY = baseY - (10 + u * 308) * s + Math.sin(t * 2.6 - u * 4.5) * 3.5 * s;
+      // Bold S-curve coiling upward around the pillar
+      const coilX =
+        Math.sin(u * Math.PI * 2.35 - 0.6) * (54 - u * 18) * s +
+        Math.sin(u * 9.0 - t * 3.4) * (5.5 + (1 - u) * 3.5) * s +
+        u * 48 * s;
+      const sx = pillarX - 18 * s + coilX;
+      // Radius tapers from tail (4) to mid-body (21) to neck (14)
+      const radius = (4 + Math.sin(Math.pow(u, 0.72) * Math.PI) * 18 + (u > 0.7 ? (1 - u) * 8 : 0)) * s;
+      spine.push({ x: sx, y: climbY, r: radius, u });
+    }
+
+    // Back limbs (drawn behind body)
+    const hindAttach = spine[14];
+    const foreAttachBack = spine[31];
+    const climbStrideA = Math.sin(t * 2.8) * 10 * s;
+    const climbStrideB = Math.cos(t * 2.8) * 10 * s;
+
+    drawClawedLimb(
+      hindAttach.x - 6 * s,
+      hindAttach.y,
+      hindAttach.x - 44 * s,
+      hindAttach.y - 18 * s + climbStrideA * 0.5,
+      pillarX - 54 * s,
+      hindAttach.y - 42 * s + climbStrideA,
+      s,
+      false,
+      false
+    );
+
+    drawClawedLimb(
+      foreAttachBack.x - 4 * s,
+      foreAttachBack.y,
+      foreAttachBack.x - 36 * s,
+      foreAttachBack.y - 24 * s + climbStrideB * 0.5,
+      pillarX - 42 * s,
+      foreAttachBack.y - 52 * s + climbStrideB,
+      s,
+      true,
+      false
+    );
+
+    // --- 2. Flaming Chinese Dragon Tail Plume (bottom end spine[0]) ---
+    const t0 = spine[0];
     ctx.save();
-    ctx.strokeStyle = `rgba(0, 240, 255, ${ventAlpha})`;
-    ctx.shadowColor = '#00f0ff';
-    ctx.shadowBlur = 12 * intensity + 4;
-    ctx.lineWidth = 2.4;
-    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(t0.x, t0.y);
+    ctx.quadraticCurveTo(t0.x - 30 * s, t0.y + 12 * s, t0.x - 52 * s, t0.y - 6 * s + Math.sin(t * 4) * 5 * s);
+    ctx.quadraticCurveTo(t0.x - 24 * s, t0.y - 10 * s, t0.x, t0.y - 3 * s);
+    ctx.closePath();
+    ctx.fillStyle = '#dc2626';
+    ctx.fill();
+    ctx.restore();
 
-    [
-      [58 + headForward * 0.7, -108 + headBob * 0.6, 52 + headForward * 0.5, -92 + headBob * 0.4],
-      [48 + headForward * 0.4, -84 + headBob * 0.3, 42, -68],
-      [38, -58, 30, -44]
-    ].forEach(([x1, y1, x2, y2]) => {
+    // --- 3. Serpentine Body Segments (Back-to-Front from Tail to Neck) ---
+    for (let i = 0; i < N; i++) {
+      const p1 = spine[i];
+      const p2 = spine[i + 1];
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+
+      // Dorsal segment polygon
       ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
+      ctx.moveTo(p1.x + nx * p1.r, p1.y + ny * p1.r);
+      ctx.lineTo(p2.x + nx * p2.r, p2.y + ny * p2.r);
+      ctx.lineTo(p2.x - nx * p2.r, p2.y - ny * p2.r);
+      ctx.lineTo(p1.x - nx * p1.r, p1.y - ny * p1.r);
+      ctx.closePath();
+
+      const segGrad = ctx.createLinearGradient(
+        p1.x - nx * p1.r,
+        p1.y - ny * p1.r,
+        p1.x + nx * p1.r,
+        p1.y + ny * p1.r
+      );
+      segGrad.addColorStop(0, '#0d0f18');
+      segGrad.addColorStop(0.5, i % 2 === 0 ? '#2b0711' : '#3a0a16');
+      segGrad.addColorStop(1, '#581120');
+      ctx.fillStyle = segGrad;
+      ctx.fill();
+
+      // Ventral belly scale band (cream-gold / faint cyan rim)
+      ctx.beginPath();
+      ctx.moveTo(p1.x - nx * p1.r * 0.95, p1.y - ny * p1.r * 0.95);
+      ctx.lineTo(p2.x - nx * p2.r * 0.95, p2.y - ny * p2.r * 0.95);
+      ctx.strokeStyle = p1.u > 0.65
+        ? `rgba(110, 235, 255, ${0.35 + intensity * 0.4})`
+        : 'rgba(220, 175, 115, 0.42)';
+      ctx.lineWidth = 2.6 * s;
       ctx.stroke();
-    });
-    ctx.restore();
 
-    // --- 5. Clawed Foreleg ---
-    ctx.beginPath();
-    ctx.moveTo(18, -52);
-    ctx.quadraticCurveTo(32, -32, 22, -16);
-    ctx.lineTo(36, -4);
-    ctx.lineTo(54, 1);
-    ctx.lineTo(24, 2);
-    ctx.lineTo(8, -14);
-    ctx.quadraticCurveTo(4, -34, 18, -52);
-    ctx.closePath();
-    ctx.fillStyle = '#0d111c';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(0, 220, 255, 0.35)';
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
+      // Scale arc detail every 2nd segment
+      if (i % 2 === 0 && i > 3) {
+        ctx.beginPath();
+        ctx.arc((p1.x + p2.x) * 0.5, (p1.y + p2.y) * 0.5, p1.r * 0.45, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 65, 85, 0.22)';
+        ctx.lineWidth = 1.0 * s;
+        ctx.stroke();
+      }
 
-    // --- 6. Front Dragon Wing (hero silhouette & veins) ---
-    const wristX = -46;
-    const wristY = -182 + wingFlap * 1.15;
-    const tip1X = -148;
-    const tip1Y = -194 + wingFlap * 1.3;
-    const tip2X = -168;
-    const tip2Y = -126 + wingFlap * 0.75;
-    const tip3X = -124;
-    const tip3Y = -80 + wingFlap * 0.35;
+      // Dorsal ridge spine / flame crest
+      if (i % 2 === 1 && i > 2) {
+        const spBaseX = p1.x + nx * p1.r * 0.9;
+        const spBaseY = p1.y + ny * p1.r * 0.9;
+        const spTipX = spBaseX + (nx * 11 - (dx / len) * 6) * s;
+        const spTipY = spBaseY + (ny * 11 - (dy / len) * 6) * s;
+        ctx.beginPath();
+        ctx.moveTo(spBaseX - (dx / len) * 4 * s, spBaseY - (dy / len) * 4 * s);
+        ctx.lineTo(spTipX, spTipY);
+        ctx.lineTo(spBaseX + (dx / len) * 4 * s, spBaseY + (dy / len) * 4 * s);
+        ctx.closePath();
+        ctx.fillStyle = p1.u > 0.72 ? '#0ea5e9' : '#b91c1c';
+        ctx.fill();
+      }
+    }
 
-    ctx.beginPath();
-    ctx.moveTo(-6, -84);
-    ctx.quadraticCurveTo(-24, -142, wristX, wristY);
-    ctx.lineTo(tip1X, tip1Y);
-    ctx.quadraticCurveTo(-142, -156 + wingFlap, tip2X, tip2Y);
-    ctx.quadraticCurveTo(-136, -108 + wingFlap * 0.5, tip3X, tip3Y);
-    ctx.quadraticCurveTo(-78, -82, -26, -54);
-    ctx.closePath();
+    // Front gripping climbing limbs (drawn in front of body)
+    const hindFront = spine[18];
+    const foreFront = spine[35];
 
-    const wingGrad = ctx.createLinearGradient(wristX, wristY, -10, -60);
-    wingGrad.addColorStop(0, 'rgba(34, 8, 16, 0.90)');
-    wingGrad.addColorStop(0.55, 'rgba(14, 10, 18, 0.92)');
-    wingGrad.addColorStop(1, 'rgba(8, 12, 22, 0.95)');
-    ctx.fillStyle = wingGrad;
-    ctx.fill();
+    drawClawedLimb(
+      hindFront.x + 8 * s,
+      hindFront.y,
+      hindFront.x + 40 * s,
+      hindFront.y - 20 * s + climbStrideB * 0.5,
+      pillarX + 40 * s,
+      hindFront.y - 46 * s + climbStrideB,
+      s,
+      false,
+      true
+    );
 
-    // Wing bone frame & finger struts
-    ctx.strokeStyle = '#242c42';
-    ctx.lineWidth = 3.2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-6, -84);
-    ctx.quadraticCurveTo(-24, -142, wristX, wristY);
-    ctx.lineTo(tip1X, tip1Y);
-    ctx.moveTo(wristX, wristY);
-    ctx.lineTo(tip2X, tip2Y);
-    ctx.moveTo(wristX, wristY);
-    ctx.lineTo(tip3X, tip3Y);
-    ctx.stroke();
+    drawClawedLimb(
+      foreFront.x + 6 * s,
+      foreFront.y,
+      foreFront.x + 42 * s,
+      foreFront.y - 26 * s + climbStrideA * 0.5,
+      pillarX + 34 * s,
+      foreFront.y - 54 * s + climbStrideA,
+      s,
+      true,
+      true
+    );
 
-    // Wing thumb claw + crimson rim highlight
-    ctx.beginPath();
-    ctx.moveTo(wristX, wristY);
-    ctx.lineTo(wristX + 10, wristY - 14);
-    ctx.lineTo(wristX + 5, wristY + 2);
-    ctx.closePath();
-    ctx.fillStyle = '#94a3b8';
-    ctx.fill();
+    // --- 4. Iconic Chinese Dragon Head at Top of Climb (facing upper-right) ---
+    const neckTop = spine[N];
+    const headX = neckTop.x + 12 * s;
+    const headY = neckTop.y - 10 * s;
+    const headTilt = -0.24 - intensity * 0.1; // tilted upward as it climbs & breathes fire
 
-    ctx.restore();
+    // Exact mouth fire origin inside open jaws
+    const mxLocal = 38;
+    const myLocal = 5;
+    const mouthX = headX + (mxLocal * Math.cos(headTilt) - myLocal * Math.sin(headTilt)) * s;
+    const mouthY = headY + (mxLocal * Math.sin(headTilt) + myLocal * Math.cos(headTilt)) * s;
+    const fireAngle = headTilt + 0.05;
 
-    // --- 7. Detailed Dragon Head & Articulated Jaw ---
     ctx.save();
     ctx.translate(headX, headY);
     ctx.scale(s, s);
     ctx.rotate(headTilt);
 
-    // Swept-back twin horns
+    // Flowing Wild Neck & Cheek Mane
     ctx.beginPath();
-    ctx.moveTo(-2, -14);
-    ctx.quadraticCurveTo(-30, -34, -64, -44);
-    ctx.quadraticCurveTo(-34, -22, -10, -4);
+    ctx.moveTo(-6, -12);
+    ctx.lineTo(-42, -32);
+    ctx.lineTo(-26, -16);
+    ctx.lineTo(-52, -16);
+    ctx.lineTo(-28, -2);
+    ctx.lineTo(-48, 12);
+    ctx.lineTo(-18, 12);
+    ctx.lineTo(-34, 28);
+    ctx.lineTo(-6, 16);
     ctx.closePath();
-    ctx.fillStyle = '#1d2436';
+    const maneGrad = ctx.createLinearGradient(-50, -25, -4, 15);
+    maneGrad.addColorStop(0, '#991b1b');
+    maneGrad.addColorStop(0.6, '#dc2626');
+    maneGrad.addColorStop(1, '#1e1b2e');
+    ctx.fillStyle = maneGrad;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
-    ctx.lineWidth = 1;
+
+    // Branching Stag Antlers (signature Chinese dragon crown)
+    ctx.strokeStyle = '#e2d4b7';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 3.6;
+    ctx.beginPath();
+    ctx.moveTo(-4, -14);
+    ctx.quadraticCurveTo(-24, -40, -56, -54);
+    ctx.moveTo(-24, -36);
+    ctx.quadraticCurveTo(-20, -56, -34, -68);
+    ctx.moveTo(-38, -46);
+    ctx.quadraticCurveTo(-48, -62, -64, -66);
     ctx.stroke();
 
+    // Secondary antler slightly offset for depth
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(-6, -2);
-    ctx.quadraticCurveTo(-26, -12, -46, -18);
-    ctx.quadraticCurveTo(-24, -3, -8, 6);
-    ctx.closePath();
-    ctx.fillStyle = '#151a28';
-    ctx.fill();
+    ctx.moveTo(2, -14);
+    ctx.quadraticCurveTo(-16, -36, -42, -48);
+    ctx.moveTo(-18, -32);
+    ctx.quadraticCurveTo(-12, -48, -24, -58);
+    ctx.stroke();
 
-    // Glowing Blue Inner Throat Fire Source
-    const throatGlow = ctx.createRadialGradient(26, 6, 1, 28, 6, 26);
-    throatGlow.addColorStop(0, `rgba(255, 255, 255, ${0.7 + intensity * 0.3})`);
+    // Glowing Blue Fire Throat Core
+    const throatGlow = ctx.createRadialGradient(28, 5, 1, 30, 5, 28);
+    throatGlow.addColorStop(0, `rgba(255, 255, 255, ${0.75 + intensity * 0.25})`);
     throatGlow.addColorStop(0.35, `rgba(0, 240, 255, ${0.65 + intensity * 0.35})`);
     throatGlow.addColorStop(1, 'rgba(0, 100, 255, 0)');
     ctx.fillStyle = throatGlow;
     ctx.beginPath();
-    ctx.arc(28, 6, 26, 0, Math.PI * 2);
+    ctx.arc(30, 5, 28, 0, Math.PI * 2);
     ctx.fill();
 
-    // Lower Jaw (hinged at (2, 7))
+    // Articulated Lower Jaw (hinged at (2, 7))
     ctx.save();
     ctx.translate(2, 7);
     ctx.rotate(jawOpen);
@@ -1709,68 +1748,94 @@ function initDragonFire() {
     ctx.beginPath();
     ctx.moveTo(-6, -3);
     ctx.lineTo(54, 1);
-    ctx.lineTo(48, 9);
-    ctx.quadraticCurveTo(18, 12, -8, 9);
+    ctx.quadraticCurveTo(58, 8, 46, 11);
+    ctx.quadraticCurveTo(18, 13, -8, 10);
     ctx.closePath();
-    ctx.fillStyle = '#121826';
+    ctx.fillStyle = '#240710';
     ctx.fill();
     ctx.strokeStyle = `rgba(0, 240, 255, ${0.4 + intensity * 0.4})`;
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1.2;
     ctx.stroke();
 
+    // Chin beard / tuft
+    ctx.beginPath();
+    ctx.moveTo(18, 11);
+    ctx.lineTo(-10, 24);
+    ctx.lineTo(4, 11);
+    ctx.closePath();
+    ctx.fillStyle = '#b91c1c';
+    ctx.fill();
+
     // Lower fangs
-    ctx.fillStyle = '#d8f8ff';
-    [18, 30, 42, 50].forEach((fx, idx) => {
-      const fh = idx === 3 ? 7 : 5;
+    ctx.fillStyle = '#e0f7ff';
+    [16, 28, 40, 49].forEach((fx, idx) => {
+      const fh = idx === 3 ? 8 : 5.5;
       ctx.beginPath();
-      ctx.moveTo(fx - 2.2, 0);
+      ctx.moveTo(fx - 2.3, 0);
       ctx.lineTo(fx, -fh);
-      ctx.lineTo(fx + 2.2, 0);
+      ctx.lineTo(fx + 2.3, 0);
       ctx.closePath();
       ctx.fill();
     });
     ctx.restore();
 
-    // Upper Skull & Snout
+    // Upper Skull, Flared Chinese Dragon Snout & Curled Nose
     ctx.beginPath();
     ctx.moveTo(-12, 4);
     ctx.quadraticCurveTo(-8, -16, 12, -18);
-    ctx.lineTo(24, -14);
-    ctx.lineTo(54, -10);
-    ctx.lineTo(58, -16); // nasal horn
-    ctx.lineTo(62, -8);
-    ctx.lineTo(68, 0);   // hooked snout tip
-    ctx.lineTo(62, 5);
+    ctx.lineTo(28, -14);
+    ctx.lineTo(50, -11);
+    ctx.quadraticCurveTo(62, -20, 68, -12); // curled nasal crest
+    ctx.quadraticCurveTo(72, -4, 65, 4);
     ctx.lineTo(10, 4);
     ctx.closePath();
 
-    const skullGrad = ctx.createLinearGradient(-10, -18, 66, 5);
-    skullGrad.addColorStop(0, '#121726');
-    skullGrad.addColorStop(0.6, '#1a2236');
-    skullGrad.addColorStop(1, '#243554');
+    const skullGrad = ctx.createLinearGradient(-10, -18, 70, 5);
+    skullGrad.addColorStop(0, '#2a0711');
+    skullGrad.addColorStop(0.55, '#3b0c18');
+    skullGrad.addColorStop(1, '#1d3252');
     ctx.fillStyle = skullGrad;
     ctx.fill();
     ctx.strokeStyle = `rgba(0, 240, 255, ${0.45 + intensity * 0.45})`;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.3;
     ctx.stroke();
+
+    // Bushy Flame-like Eyebrow Crest
+    ctx.beginPath();
+    ctx.moveTo(4, -15);
+    ctx.lineTo(-8, -25);
+    ctx.lineTo(8, -20);
+    ctx.lineTo(20, -24);
+    ctx.lineTo(24, -14);
+    ctx.closePath();
+    ctx.fillStyle = '#dc2626';
+    ctx.fill();
 
     // Upper fangs
     ctx.fillStyle = '#e6fbff';
-    [20, 32, 44, 56, 63].forEach((fx, idx) => {
-      const fh = idx >= 3 ? 7.5 : 5;
+    [18, 30, 42, 54, 62].forEach((fx, idx) => {
+      const fh = idx >= 3 ? 8 : 5.5;
       ctx.beginPath();
-      ctx.moveTo(fx - 2.2, 3.5);
+      ctx.moveTo(fx - 2.3, 3.5);
       ctx.lineTo(fx, 3.5 + fh);
-      ctx.lineTo(fx + 2.2, 3.5);
+      ctx.lineTo(fx + 2.3, 3.5);
       ctx.closePath();
       ctx.fill();
     });
 
-    // Glowing Blue Nostril Flare
+    // Long Flowing Chinese Dragon Whiskers (Barbels) streaming from snout
+    const wWave1 = Math.sin(t * 4.2) * 14;
+    const wWave2 = Math.cos(t * 3.8) * 12;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(130, 245, 255, 0.82)';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.arc(57, -4, 1.8, 0, Math.PI * 2);
-    ctx.fillStyle = '#00f0ff';
-    ctx.fill();
+    ctx.moveTo(58, -6);
+    ctx.bezierCurveTo(32, -32 + wWave1 * 0.5, -18, -36 + wWave1, -68, -20 - wWave1 * 0.7);
+    ctx.moveTo(56, -2);
+    ctx.bezierCurveTo(26, 20 + wWave2 * 0.5, -18, 28 + wWave2, -62, 16 - wWave2 * 0.6);
+    ctx.stroke();
+    ctx.restore();
 
     // Fierce Glowing Ice-Blue Eye
     ctx.save();
@@ -1778,15 +1843,14 @@ function initDragonFire() {
     ctx.shadowBlur = 14;
     ctx.beginPath();
     ctx.moveTo(10, -8);
-    ctx.quadraticCurveTo(17, -13, 24, -8);
-    ctx.quadraticCurveTo(17, -4, 10, -8);
+    ctx.quadraticCurveTo(18, -14, 26, -8);
+    ctx.quadraticCurveTo(18, -3, 10, -8);
     ctx.closePath();
     ctx.fillStyle = '#6cf7ff';
     ctx.fill();
 
-    // White-hot eye core & vertical slit pupil
     ctx.beginPath();
-    ctx.arc(17, -8, 2.3, 0, Math.PI * 2);
+    ctx.arc(18, -8, 2.4, 0, Math.PI * 2);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
     ctx.restore();
@@ -1794,25 +1858,34 @@ function initDragonFire() {
     ctx.restore();
     ctx.restore();
 
-    return { mouthX, mouthY };
+    return { mouthX, mouthY, fireAngle };
   }
 
-  function drawBlueFireStream(mouthX, mouthY, s, intensity) {
+  function drawFireBreath(mouthX, mouthY, fireAngle, s, intensity) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
 
-    // 1. Continuous plasma flame core jet from the dragon's open mouth
-    const jetLen = (210 + intensity * 290) * s;
-    const jetGrad = ctx.createLinearGradient(mouthX, mouthY, mouthX + jetLen, mouthY + 25 * s);
-    jetGrad.addColorStop(0, `rgba(255, 255, 255, ${0.75 * intensity + 0.15})`);
-    jetGrad.addColorStop(0.18, `rgba(120, 245, 255, ${0.65 * intensity + 0.1})`);
-    jetGrad.addColorStop(0.5, `rgba(0, 175, 255, ${0.35 * intensity})`);
+    const jetLen = (230 + intensity * 310) * s;
+    const endX = mouthX + Math.cos(fireAngle) * jetLen;
+    const endY = mouthY + Math.sin(fireAngle) * jetLen;
+
+    // 1. Continuous plasma flame core jet
+    const jetGrad = ctx.createLinearGradient(mouthX, mouthY, endX, endY);
+    jetGrad.addColorStop(0, `rgba(255, 255, 255, ${0.78 * intensity + 0.15})`);
+    jetGrad.addColorStop(0.2, `rgba(120, 245, 255, ${0.65 * intensity + 0.1})`);
+    jetGrad.addColorStop(0.55, `rgba(0, 175, 255, ${0.35 * intensity})`);
     jetGrad.addColorStop(1, 'rgba(0, 60, 255, 0)');
 
+    const nx = -Math.sin(fireAngle);
+    const ny = Math.cos(fireAngle);
+    const midX = (mouthX + endX) * 0.5;
+    const midY = (mouthY + endY) * 0.5;
+    const widthMid = (22 + intensity * 30) * s;
+
     ctx.beginPath();
-    ctx.moveTo(mouthX, mouthY - 5 * s);
-    ctx.quadraticCurveTo(mouthX + jetLen * 0.45, mouthY - (14 + intensity * 22) * s, mouthX + jetLen, mouthY + 18 * s);
-    ctx.quadraticCurveTo(mouthX + jetLen * 0.45, mouthY + (22 + intensity * 26) * s, mouthX, mouthY + 7 * s);
+    ctx.moveTo(mouthX - nx * 5 * s, mouthY - ny * 5 * s);
+    ctx.quadraticCurveTo(midX - nx * widthMid, midY - ny * widthMid, endX, endY);
+    ctx.quadraticCurveTo(midX + nx * widthMid, midY + ny * widthMid, mouthX + nx * 6 * s, mouthY + ny * 6 * s);
     ctx.closePath();
     ctx.fillStyle = jetGrad;
     ctx.fill();
@@ -1829,11 +1902,11 @@ function initDragonFire() {
       const progress = p.life / p.maxLife;
       p.x += p.vx;
       p.y += p.vy + Math.sin(time * 8 + p.phase) * p.turbulence * s;
-      p.vy -= 0.048 * s; // rising heat buoyancy
+      p.vy -= 0.06 * s; // rising heat buoyancy
       p.vx *= 0.992;
 
-      const radius = p.size * (0.65 + progress * 2.1);
-      const alpha = (1 - progress) * (0.48 + intensity * 0.35);
+      const radius = p.size * (0.65 + progress * 2.15);
+      const alpha = (1 - progress) * (0.5 + intensity * 0.35);
 
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
       if (progress < 0.22) {
@@ -1867,7 +1940,7 @@ function initDragonFire() {
       const progress = sp.life / sp.maxLife;
       sp.x += sp.vx;
       sp.y += sp.vy;
-      sp.vy -= 0.035 * s;
+      sp.vy -= 0.045 * s;
 
       const alpha = (1 - progress) * 0.95;
       ctx.fillStyle = progress < 0.4
@@ -1878,22 +1951,6 @@ function initDragonFire() {
       ctx.fill();
     }
 
-    // 4. Blue floor illumination under the flame stream
-    const floorGlowW = Math.max(260, W - mouthX);
-    const floorGlow = ctx.createRadialGradient(
-      mouthX + floorGlowW * 0.35,
-      H - 6 * s,
-      10,
-      mouthX + floorGlowW * 0.35,
-      H - 6 * s,
-      floorGlowW * 0.55
-    );
-    floorGlow.addColorStop(0, `rgba(0, 220, 255, ${0.14 + intensity * 0.22})`);
-    floorGlow.addColorStop(0.5, `rgba(0, 95, 255, ${0.07 + intensity * 0.12})`);
-    floorGlow.addColorStop(1, 'rgba(0, 20, 90, 0)');
-    ctx.fillStyle = floorGlow;
-    ctx.fillRect(mouthX - 40 * s, H - 150 * s, floorGlowW + 80 * s, 150 * s);
-
     ctx.restore();
   }
 
@@ -1901,24 +1958,458 @@ function initDragonFire() {
     time += 0.016;
     roarBoost = Math.max(0, roarBoost - 0.012);
 
-    // Smooth autonomous breathing cycle: continuous blue flame surging into full roars
-    const waveCycle = (Math.sin(time * 0.95) + 1) * 0.5; // 0..1
-    const rawIntensity = 0.38 + Math.pow(waveCycle, 1.35) * 0.62;
+    const waveCycle = (Math.sin(time * 0.95) + 1) * 0.5;
+    const rawIntensity = 0.4 + Math.pow(waveCycle, 1.3) * 0.6;
     const intensity = Math.min(1.0, Math.max(rawIntensity, roarBoost));
-    const jawOpen = 0.22 + intensity * 0.38;
+    const jawOpen = 0.24 + intensity * 0.40;
 
-    const s = Math.max(0.55, Math.min(1.15, Math.min(H / 295, W / 720)));
-    const baseX = Math.max(135 * s, Math.min(W * 0.25, 310));
-    const baseY = H - 18 * s;
+    const s = Math.max(0.55, Math.min(1.12, Math.min(H / 415, W / 740)));
+    const pillarX = Math.max(120 * s, Math.min(W * 0.25, 310));
+    const baseY = H - 8 * s;
 
     ctx.clearRect(0, 0, W, H);
 
-    const { mouthX, mouthY } = drawDragon(baseX, baseY, s, time, intensity, jawOpen);
-    spawnFire(mouthX, mouthY, s, intensity);
-    drawBlueFireStream(mouthX, mouthY, s, intensity);
+    const { mouthX, mouthY, fireAngle } = drawChineseDragon(pillarX, baseY, s, time, intensity, jawOpen);
+    spawnFire(mouthX, mouthY, fireAngle, s, intensity);
+    drawFireBreath(mouthX, mouthY, fireAngle, s, intensity);
 
     requestAnimationFrame(animate);
   }
 
   animate();
+}
+
+/* ==========================================================================
+   DEMOS HUB // 3D ROTATING DOORS + SPACEBAR STOP/PLAY + PER-IMAGE POP-UPS
+   ========================================================================== */
+function initDemosHub() {
+  const carousel = document.getElementById('revolving-carousel');
+  const stage = document.getElementById('revolving-stage');
+  const doors = Array.from(document.querySelectorAll('.revolving-door'));
+  const pills = Array.from(document.querySelectorAll('.demo-index-pill'));
+  const prevBtn = document.getElementById('demos-prev-btn');
+  const nextBtn = document.getElementById('demos-next-btn');
+  const toggleBtn = document.getElementById('demos-toggle-btn');
+  const statusPill = document.getElementById('demos-status-pill');
+  const statusText = document.getElementById('demos-spin-status');
+  const windowsLayer = document.getElementById('demo-windows-layer');
+
+  if (!carousel || !doors.length) return;
+
+  const total = doors.length;
+  const stepAngle = 360 / total;
+  let currentAngle = 0;
+  let targetAngle = null;
+  let isRotating = true;
+  let topWindowZ = 1205;
+  let openedCount = 0;
+
+  function getRadius() {
+    return window.innerWidth <= 768 ? 215 : 340;
+  }
+
+  function layoutDoors() {
+    const r = getRadius();
+    doors.forEach((door, i) => {
+      door.style.transform = `rotateY(${i * stepAngle}deg) translateZ(${r}px)`;
+    });
+  }
+  layoutDoors();
+  window.addEventListener('resize', layoutDoors);
+
+  function updateRotationUI() {
+    if (statusPill) statusPill.classList.toggle('paused', !isRotating);
+    if (statusText) {
+      statusText.textContent = isRotating
+        ? 'DOORS: [ROTATING] — PRESS SPACEBAR TO STOP'
+        : 'DOORS: [STOPPED] — PRESS SPACEBAR TO ROTATE';
+    }
+    if (toggleBtn) {
+      toggleBtn.textContent = isRotating ? 'STOP [SPACE]' : 'ROTATE [SPACE]';
+      toggleBtn.classList.toggle('is-paused', !isRotating);
+    }
+  }
+
+  function toggleRotation() {
+    isRotating = !isRotating;
+    targetAngle = null;
+    updateRotationUI();
+    if (typeof playTone === 'function') {
+      playTone(isRotating ? 660 : 420, 0.06);
+    }
+  }
+
+  function getFrontDoorIndex() {
+    const normalized = (((-currentAngle) % 360) + 360) % 360;
+    return Math.round(normalized / stepAngle) % total;
+  }
+
+  function rotateToDoor(index) {
+    const curIdx = getFrontDoorIndex();
+    let delta = index - curIdx;
+    if (delta > total / 2) delta -= total;
+    if (delta < -total / 2) delta += total;
+    targetAngle = currentAngle - delta * stepAngle;
+    isRotating = false;
+    updateRotationUI();
+  }
+
+  function stepDoor(dir) {
+    const curIdx = getFrontDoorIndex();
+    const nextIdx = (curIdx + dir + total) % total;
+    rotateToDoor(nextIdx);
+    if (typeof playTone === 'function') playTone(560, 0.05);
+  }
+
+  if (toggleBtn) toggleBtn.addEventListener('click', toggleRotation);
+  if (prevBtn) prevBtn.addEventListener('click', () => stepDoor(-1));
+  if (nextBtn) nextBtn.addEventListener('click', () => stepDoor(1));
+
+  pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      const idx = parseInt(pill.getAttribute('data-door-target') || '0', 10);
+      rotateToDoor(idx);
+      if (typeof playTone === 'function') playTone(580, 0.05);
+    });
+    pill.addEventListener('dblclick', () => {
+      const idx = parseInt(pill.getAttribute('data-door-target') || '0', 10);
+      const door = doors[idx];
+      if (door) openDemoWindowFromDoor(door);
+    });
+  });
+
+  // Spacebar pauses / resumes rotating doors
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === ' ') {
+      const active = document.activeElement;
+      const tag = active ? active.tagName : '';
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        (active && (active.isContentEditable || active.id === 'vinyl-record'))
+      ) {
+        return;
+      }
+      const lightbox = document.getElementById('lightbox-modal');
+      if (lightbox && lightbox.classList.contains('open')) return;
+
+      e.preventDefault();
+      toggleRotation();
+    } else if (e.key === 'Escape' && windowsLayer) {
+      const openWins = Array.from(windowsLayer.querySelectorAll('.demo-pop-window'));
+      if (openWins.length) {
+        openWins.sort((a, b) => parseInt(b.style.zIndex || '0', 10) - parseInt(a.style.zIndex || '0', 10));
+        openWins[0].remove();
+      }
+    }
+  });
+
+  // Own floating pop-up window for each different demo image
+  function focusWindow(win) {
+    if (!windowsLayer) return;
+    windowsLayer.querySelectorAll('.demo-pop-window').forEach(w => w.classList.remove('is-focused'));
+    topWindowZ += 1;
+    win.style.zIndex = String(topWindowZ);
+    win.classList.add('is-focused');
+  }
+
+  function makeDraggable(win, handle) {
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      focusWindow(win);
+      const rect = win.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      handle.setPointerCapture(e.pointerId);
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const maxX = Math.max(0, window.innerWidth - win.offsetWidth);
+      const maxY = Math.max(0, window.innerHeight - win.offsetHeight);
+      const nextLeft = Math.max(0, Math.min(maxX, origLeft + (e.clientX - startX)));
+      const nextTop = Math.max(0, Math.min(maxY, origTop + (e.clientY - startY)));
+      win.style.left = `${nextLeft}px`;
+      win.style.top = `${nextTop}px`;
+    });
+
+    handle.addEventListener('pointerup', () => {
+      dragging = false;
+    });
+  }
+
+  function openDemoWindowFromDoor(door) {
+    if (!windowsLayer) return;
+    const id = door.getAttribute('data-demo-id') || 'demo';
+    const src = door.getAttribute('data-demo-src') || '';
+    const title = door.getAttribute('data-demo-title') || 'Demo Image';
+    const res = door.getAttribute('data-demo-res') || 'PNG';
+    const desc = door.getAttribute('data-demo-desc') || '';
+
+    const existing = windowsLayer.querySelector(`.demo-pop-window[data-demo-window-id="${id}"]`);
+    if (existing) {
+      focusWindow(existing);
+      if (typeof playTone === 'function') playTone(740, 0.06);
+      return;
+    }
+
+    const win = document.createElement('div');
+    win.className = 'demo-pop-window';
+    win.setAttribute('data-demo-window-id', id);
+    win.setAttribute('role', 'dialog');
+    win.setAttribute('aria-label', `${title} Pop-Up Window`);
+
+    const winW = Math.min(680, window.innerWidth - 32);
+    const stagger = (openedCount % 5) * 26;
+    openedCount += 1;
+    const initLeft = Math.max(16, Math.min(window.innerWidth - winW - 16, Math.round((window.innerWidth - winW) / 2 + stagger - 40)));
+    const initTop = Math.max(24, Math.min(window.innerHeight - 360, 68 + stagger));
+    win.style.left = `${initLeft}px`;
+    win.style.top = `${initTop}px`;
+
+    win.innerHTML = `
+      <div class="demo-pop-header">
+        <span class="demo-pop-title">// DEMO WINDOW: ${title}</span>
+        <div class="demo-pop-actions">
+          <button type="button" class="demo-pop-btn demo-pop-zoom">ZOOM: [FIT]</button>
+          <button type="button" class="demo-pop-close" aria-label="Close ${title} Window">&times;</button>
+        </div>
+      </div>
+      <div class="demo-pop-body">
+        <img src="${src}" alt="${title}" draggable="false" />
+      </div>
+      <div class="demo-pop-footer">
+        <span>${desc}</span>
+        <span>${res} // DRAG HEADER // ESC TO CLOSE</span>
+      </div>
+    `;
+
+    windowsLayer.appendChild(win);
+    focusWindow(win);
+
+    const header = win.querySelector('.demo-pop-header');
+    const closeBtn = win.querySelector('.demo-pop-close');
+    const zoomBtn = win.querySelector('.demo-pop-zoom');
+    const body = win.querySelector('.demo-pop-body');
+
+    win.addEventListener('pointerdown', () => focusWindow(win));
+    if (header) makeDraggable(win, header);
+    if (closeBtn) closeBtn.addEventListener('click', () => win.remove());
+    if (zoomBtn && body) {
+      zoomBtn.addEventListener('click', () => {
+        const zoomed = body.classList.toggle('zoomed');
+        zoomBtn.textContent = zoomed ? 'ZOOM: [145%]' : 'ZOOM: [FIT]';
+      });
+    }
+
+    if (typeof playTone === 'function') playTone(760, 0.08);
+  }
+
+  doors.forEach(door => {
+    door.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openDemoWindowFromDoor(door);
+    });
+  });
+
+  // Animation loop for smooth 3D rotating doors
+  function animateDoors() {
+    if (isRotating) {
+      currentAngle -= 0.28;
+    } else if (targetAngle !== null) {
+      const diff = targetAngle - currentAngle;
+      currentAngle += diff * 0.12;
+      if (Math.abs(diff) < 0.08) {
+        currentAngle = targetAngle;
+        targetAngle = null;
+      }
+    }
+
+    carousel.style.transform = `rotateY(${currentAngle}deg)`;
+
+    const frontIdx = getFrontDoorIndex();
+    doors.forEach((d, idx) => d.classList.toggle('is-front', idx === frontIdx));
+    pills.forEach((p, idx) => p.classList.toggle('active', idx === frontIdx));
+
+    requestAnimationFrame(animateDoors);
+  }
+
+  updateRotationUI();
+  animateDoors();
+}
+
+/* ==========================================================================
+   TAPED PAPER & INTERACTIVE PEEL ENGINE (image project.png)
+   ========================================================================== */
+function initPaperPeel() {
+  const stages = Array.from(document.querySelectorAll('[data-peel-stage]'));
+  if (!stages.length) return;
+
+  const controllers = new Map();
+
+  stages.forEach(stage => {
+    const frontSheet = stage.querySelector('.paper-front-sheet');
+    const curlBack = stage.querySelector('.paper-curl-back');
+    const shadow = stage.querySelector('.paper-peel-shadow');
+    const handle = stage.querySelector('.paper-peel-handle');
+    if (!frontSheet || !curlBack || !handle) return;
+
+    let peel = 0;        // 0 (flat) .. 0.92 (peeled back)
+    let targetPeel = 0;
+    let angleBias = 0;   // -0.25 .. 0.25 based on drag angle
+    let isDragging = false;
+    let rafId = null;
+
+    function renderPeel() {
+      const w = stage.clientWidth || 400;
+      const h = stage.clientHeight || 340;
+
+      if (peel <= 0.004) {
+        frontSheet.style.clipPath = 'none';
+        curlBack.style.opacity = '0';
+        curlBack.style.clipPath = 'none';
+        if (shadow) shadow.style.opacity = '0';
+        handle.style.opacity = '1';
+        return;
+      }
+
+      const cutX = Math.min(0.96, Math.max(0.02, peel * (0.94 + angleBias)));
+      const cutY = Math.min(0.96, Math.max(0.02, peel * (0.94 - angleBias)));
+
+      const axPct = (1 - cutX) * 100;
+      const byPct = (1 - cutY) * 100;
+
+      // Clip front drawing along the fold crease
+      frontSheet.style.clipPath = `polygon(0% 0%, 100% 0%, 100% ${byPct}%, ${axPct}% 100%, 0% 100%)`;
+
+      // Compute exact reflection of bottom-right corner (w, h) across fold line A->B
+      const ax = w * (1 - cutX);
+      const ay = h;
+      const bx = w;
+      const by = h * (1 - cutY);
+      const vx = bx - ax;
+      const vy = by - ay;
+      const lenSq = vx * vx + vy * vy || 1;
+      const t = ((w - ax) * vx + (h - ay) * vy) / lenSq;
+      const fx = ax + t * vx;
+      const fy = ay + t * vy;
+      const cxPct = ((2 * fx - w) / w) * 100;
+      const cyPct = ((2 * fy - h) / h) * 100;
+
+      curlBack.style.opacity = '1';
+      curlBack.style.clipPath = `polygon(${axPct}% 100%, 100% ${byPct}%, ${cxPct}% ${cyPct}%)`;
+
+      if (shadow) {
+        shadow.style.opacity = String(Math.min(0.9, peel * 0.95));
+      }
+      handle.style.opacity = peel > 0.15 ? '0.2' : '1';
+    }
+
+    function stepAnimation() {
+      if (!isDragging) {
+        const diff = targetPeel - peel;
+        if (Math.abs(diff) < 0.003) {
+          peel = targetPeel;
+          renderPeel();
+          rafId = null;
+          return;
+        }
+        peel += diff * 0.16;
+        renderPeel();
+        rafId = requestAnimationFrame(stepAnimation);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function updateButtons() {
+      if (!stage.id) return;
+      document.querySelectorAll(`[data-peel-toggle="${stage.id}"]`).forEach(btn => {
+        const peeled = targetPeel > 0.4;
+        btn.textContent = peeled ? 'FLATTEN PAPER' : 'PEEL PAPER';
+        btn.classList.toggle('active', peeled);
+      });
+    }
+
+    function setPeelTarget(val) {
+      targetPeel = Math.max(0, Math.min(0.9, val));
+      updateButtons();
+      if (!rafId) rafId = requestAnimationFrame(stepAnimation);
+    }
+
+    function updateFromPointer(clientX, clientY) {
+      const rect = stage.getBoundingClientRect();
+      const relX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      const relY = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      const dx = (rect.width - relX) / (rect.width || 1);
+      const dy = (rect.height - relY) / (rect.height || 1);
+      peel = Math.max(0.02, Math.min(0.9, (dx + dy) * 0.58));
+      targetPeel = peel;
+      angleBias = Math.max(-0.22, Math.min(0.22, (dx - dy) * 0.35));
+      renderPeel();
+      updateButtons();
+    }
+
+    handle.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      isDragging = true;
+      handle.setPointerCapture(e.pointerId);
+      updateFromPointer(e.clientX, e.clientY);
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      updateFromPointer(e.clientX, e.clientY);
+    });
+
+    function endDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      // Keep peeled open if pulled far enough, otherwise gently flatten back
+      setPeelTarget(peel > 0.32 ? Math.max(0.68, peel) : 0);
+    }
+
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+
+    // Subtle initial curl preview when hovering bottom-right corner
+    handle.addEventListener('mouseenter', () => {
+      if (!isDragging && peel < 0.08) setPeelTarget(0.14);
+    });
+    handle.addEventListener('mouseleave', () => {
+      if (!isDragging && targetPeel < 0.25) setPeelTarget(0);
+    });
+
+    controllers.set(stage.id, {
+      toggle: () => setPeelTarget(targetPeel > 0.4 ? 0 : 0.78),
+      reset: () => setPeelTarget(0)
+    });
+
+    window.addEventListener('resize', renderPeel);
+    renderPeel();
+  });
+
+  document.querySelectorAll('[data-peel-toggle]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const targetId = btn.getAttribute('data-peel-toggle');
+      const ctrl = controllers.get(targetId);
+      if (ctrl) {
+        ctrl.toggle();
+        if (typeof playTone === 'function') playTone(520, 0.06);
+      }
+    });
+  });
 }

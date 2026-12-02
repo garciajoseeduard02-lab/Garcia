@@ -41,10 +41,11 @@
 
       <ul class="nav-links">
         <li><a href="#works"><span class="nav-index">01.</span>Works</a></li>
-        <li><a href="#lab"><span class="nav-index">02.</span>Digital Lab</a></li>
-        <li><a href="#capabilities"><span class="nav-index">03.</span>Capabilities</a></li>
-        <li><a href="#about"><span class="nav-index">04.</span>About</a></li>
-        <li><a href="#contact"><span class="nav-index">05.</span>Contact</a></li>
+        <li><a href="#demos"><span class="nav-index">02.</span>Demos Hub</a></li>
+        <li><a href="#lab"><span class="nav-index">03.</span>Digital Lab</a></li>
+        <li><a href="#capabilities"><span class="nav-index">04.</span>Capabilities</a></li>
+        <li><a href="#about"><span class="nav-index">05.</span>About</a></li>
+        <li><a href="#contact"><span class="nav-index">06.</span>Contact</a></li>
       </ul>
 
       <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -418,11 +419,52 @@
                 </div>
               </div>
 
-              <!-- 2D Image Viewport (Authentic image project.png) -->
-              <div class="artwork-viewport artwork-viewport--clickable" id="viewport-2d" title="Double-click image project.png to open Pop-Up Window">
-                <img src="Image/image project.png" alt="Digital Art Study: Form & Shade by Jose E Garcia" id="artwork-hero-img" loading="lazy" />
+              <!-- 2D Image Viewport (Authentic image project.png — Taped & Peelable Paper) -->
+              <div class="artwork-viewport artwork-viewport--clickable" id="viewport-2d" title="Drag bottom-right corner to peel paper, or double-click for Pop-Up Window">
+                <div class="paper-peel-stage" id="stage-paper-peel" data-peel-stage>
+                  <!-- Hidden Studio Underlay revealed when peeling the paper -->
+                  <div class="paper-underlay" aria-hidden="true">
+                    <div class="underlay-grid"></div>
+                    <div class="underlay-content">
+                      <span class="underlay-tag">// STUDIO BACKING BOARD</span>
+                      <h4>FORM &amp; SHADE — UNDERLAY STUDY</h4>
+                      <p>JOSE E. GARCIA // ARCHIVE SHEET 04</p>
+                      <div class="underlay-specs">
+                        <span>1322 &times; 1132 PX</span>
+                        <span>&bull;</span>
+                        <span>RASTER PAPER LAYER</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Dynamic fold shadow cast onto the underlay -->
+                  <div class="paper-peel-shadow" aria-hidden="true"></div>
+
+                  <!-- Front Drawing Sheet -->
+                  <div class="paper-front-sheet">
+                    <img src="Image/image project.png" alt="Digital Art Study: Form & Shade by Jose E Garcia" id="artwork-hero-img" loading="lazy" draggable="false" />
+                  </div>
+
+                  <!-- Curled Paper Back-Flap -->
+                  <div class="paper-curl-back" aria-hidden="true"></div>
+
+                  <!-- Masking Tape Strips holding the drawing -->
+                  <div class="paper-tape paper-tape--tl" aria-hidden="true"></div>
+                  <div class="paper-tape paper-tape--tr" aria-hidden="true"></div>
+                  <div class="paper-tape paper-tape--bl" aria-hidden="true"></div>
+
+                  <!-- Interactive Corner Peel Grab Handle -->
+                  <button type="button" class="paper-peel-handle" title="Drag to peel drawing like a piece of paper" aria-label="Drag corner to peel drawing">
+                    <span class="peel-corner-tip"></span>
+                    <span class="peel-corner-label">PEEL</span>
+                  </button>
+                </div>
+
+                <div class="paper-stage-actions">
+                  <button type="button" class="model-btn paper-peel-toggle-btn" data-peel-toggle="stage-paper-peel">PEEL PAPER</button>
+                </div>
                 <div class="image-meta-badge">
-                  <span>PNG ARCHIVE // 1322 x 1132 PX // DOUBLE-CLICK FOR POP-UP</span>
+                  <span>TAPED DRAWING // DRAG CORNER TO PEEL // DOUBLE-CLICK FOR POP-UP</span>
                 </div>
               </div>
 
@@ -468,15 +510,17 @@
                 </div>
               </div>
 
-              <!-- Side Thumbnail for image project.png (Double-Click to Pop-Up) -->
+              <!-- Side Thumbnail for image project.png (Taped Preview — Double-Click to Pop-Up) -->
               <div class="side-asset-preview" id="side-image-preview" role="button" tabindex="0" title="Double-click image project.png to open Pop-Up Window">
                 <div class="side-preview-header">
                   <span class="mono-label" style="font-size: 0.6rem;">2D // image project.png</span>
                 </div>
-                <div class="side-preview-thumb">
+                <div class="side-preview-thumb side-preview-thumb--taped">
+                  <span class="mini-tape mini-tape--tl" aria-hidden="true"></span>
+                  <span class="mini-tape mini-tape--tr" aria-hidden="true"></span>
                   <img src="Image/image project.png" alt="image project.png preview" loading="lazy" />
                 </div>
-                <span class="side-preview-hint">DOUBLE-CLICK FOR POP-UP</span>
+                <span class="side-preview-hint">TAPED PAPER // DBL-CLICK POP-UP</span>
               </div>
             </aside>
 
@@ -598,12 +642,150 @@
   </section>
 
   <!-- ==========================================================================
-       SECTION 02: DIGITAL MEDIA LAB (LIVE INTERACTIVE SANDBOX)
+       SECTION 02: DEMOS HUB // REVOLVING DOORS 3D GALLERY
+       ========================================================================== -->
+  <section id="demos" class="demos-hub-section" aria-label="Interactive Demos Hub">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-num">// 02. DEMOS HUB</span>
+        <h2>ROTATING DOORS // DEMO ARCHIVE</h2>
+        <p>Separate showcase hub for 3D modeling &amp; sculpture demos. <strong>Press SPACEBAR</strong> anytime to stop or resume the rotating doors, and <strong>double-click any image</strong> to open its own pop-up window.</p>
+      </div>
+
+      <div class="demos-hub-controls">
+        <div class="demos-status-pill" id="demos-status-pill">
+          <span class="demos-status-dot"></span>
+          <span id="demos-spin-status">DOORS: [ROTATING] &mdash; PRESS SPACEBAR TO STOP</span>
+        </div>
+
+        <div class="demos-btn-group">
+          <button type="button" id="demos-prev-btn" class="demos-ctrl-btn" title="Rotate to previous door">&larr; PREV</button>
+          <button type="button" id="demos-toggle-btn" class="demos-ctrl-btn demos-ctrl-btn--primary" title="Stop or resume rotation (Spacebar)">STOP [SPACE]</button>
+          <button type="button" id="demos-next-btn" class="demos-ctrl-btn" title="Rotate to next door">NEXT &rarr;</button>
+        </div>
+      </div>
+
+      <!-- 3D Revolving Door Stage -->
+      <div class="revolving-stage" id="revolving-stage">
+        <div class="revolving-axis-glow" aria-hidden="true"></div>
+        <div class="revolving-carousel" id="revolving-carousel">
+          <article class="revolving-door" data-door-index="0" data-demo-id="demo-11th-president" data-demo-src="Demos%20images/11th%20President.png" data-demo-title="11th President" data-demo-res="1920 x 1080 PX" data-demo-desc="Sculptural portrait &amp; form demo render (11th President.png)." title="Double-click to open 11th President pop-up window">
+            <div class="door-frame">
+              <div class="door-header">
+                <span class="door-num">DOOR 01</span>
+                <span class="door-badge">DBL-CLICK POP-UP</span>
+              </div>
+              <div class="door-media">
+                <img src="Demos%20images/11th%20President.png" alt="11th President Demo" loading="eager" draggable="false" />
+              </div>
+              <div class="door-footer">
+                <h3>11th President</h3>
+                <span>1920 &times; 1080</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="revolving-door" data-door-index="1" data-demo-id="demo-16th-president-revise" data-demo-src="Demos%20images/16th%20President%20color%20revise.png" data-demo-title="16th President (Color Revise)" data-demo-res="1080 x 1080 PX" data-demo-desc="Revised color &amp; shader lighting pass for the 16th President study." title="Double-click to open 16th President (Color Revise) pop-up window">
+            <div class="door-frame">
+              <div class="door-header">
+                <span class="door-num">DOOR 02</span>
+                <span class="door-badge">DBL-CLICK POP-UP</span>
+              </div>
+              <div class="door-media">
+                <img src="Demos%20images/16th%20President%20color%20revise.png" alt="16th President Color Revise Demo" loading="eager" draggable="false" />
+              </div>
+              <div class="door-footer">
+                <h3>16th President Revise</h3>
+                <span>1080 &times; 1080</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="revolving-door" data-door-index="2" data-demo-id="demo-abraham-first" data-demo-src="Demos%20images/Abrahamliconfirstdemo.png" data-demo-title="Abraham Lincoln First Demo" data-demo-res="1920 x 1080 PX" data-demo-desc="Early sculptural blockout &amp; lighting test (Abrahamliconfirstdemo.png)." title="Double-click to open Abraham Lincoln First Demo pop-up window">
+            <div class="door-frame">
+              <div class="door-header">
+                <span class="door-num">DOOR 03</span>
+                <span class="door-badge">DBL-CLICK POP-UP</span>
+              </div>
+              <div class="door-media">
+                <img src="Demos%20images/Abrahamliconfirstdemo.png" alt="Abraham Lincoln First Demo" loading="eager" draggable="false" />
+              </div>
+              <div class="door-footer">
+                <h3>Lincoln First Demo</h3>
+                <span>1920 &times; 1080</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="revolving-door" data-door-index="3" data-demo-id="demo-chess-modifiers" data-demo-src="Demos%20images/Chess%20Piece%20with%20Modifiers.png" data-demo-title="Chess Piece with Modifiers" data-demo-res="1920 x 1080 PX" data-demo-desc="Hard-surface &amp; procedural modifier stack study (Chess Piece with Modifiers.png)." title="Double-click to open Chess Piece with Modifiers pop-up window">
+            <div class="door-frame">
+              <div class="door-header">
+                <span class="door-num">DOOR 04</span>
+                <span class="door-badge">DBL-CLICK POP-UP</span>
+              </div>
+              <div class="door-media">
+                <img src="Demos%20images/Chess%20Piece%20with%20Modifiers.png" alt="Chess Piece with Modifiers Demo" loading="eager" draggable="false" />
+              </div>
+              <div class="door-footer">
+                <h3>Chess + Modifiers</h3>
+                <span>1920 &times; 1080</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="revolving-door" data-door-index="4" data-demo-id="demo-chess-piece" data-demo-src="Demos%20images/Chess%20Piece.png" data-demo-title="Chess Piece" data-demo-res="1920 x 1080 PX" data-demo-desc="Base geometry &amp; silhouette study (Chess Piece.png)." title="Double-click to open Chess Piece pop-up window">
+            <div class="door-frame">
+              <div class="door-header">
+                <span class="door-num">DOOR 05</span>
+                <span class="door-badge">DBL-CLICK POP-UP</span>
+              </div>
+              <div class="door-media">
+                <img src="Demos%20images/Chess%20Piece.png" alt="Chess Piece Demo" loading="eager" draggable="false" />
+              </div>
+              <div class="door-footer">
+                <h3>Chess Piece</h3>
+                <span>1920 &times; 1080</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="revolving-door" data-door-index="5" data-demo-id="demo-viewport-capture" data-demo-src="Demos%20images/Screenshot%202026-10-26%20at%202.13.06%E2%80%AFPM.png" data-demo-title="3D Scene Viewport Capture" data-demo-res="1500 x 1488 PX" data-demo-desc="Live studio viewport snapshot from active 3D scene development." title="Double-click to open 3D Scene Viewport Capture pop-up window">
+            <div class="door-frame">
+              <div class="door-header">
+                <span class="door-num">DOOR 06</span>
+                <span class="door-badge">DBL-CLICK POP-UP</span>
+              </div>
+              <div class="door-media">
+                <img src="Demos%20images/Screenshot%202026-10-26%20at%202.13.06%E2%80%AFPM.png" alt="3D Scene Viewport Capture Demo" loading="eager" draggable="false" />
+              </div>
+              <div class="door-footer">
+                <h3>Viewport Capture</h3>
+                <span>1500 &times; 1488</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Quick Door Selector Pills -->
+      <div class="demos-door-index" role="tablist" aria-label="Demo Door Selector">
+        <button type="button" class="demo-index-pill active" data-door-target="0">01 // 11th President</button>
+        <button type="button" class="demo-index-pill" data-door-target="1">02 // 16th President Revise</button>
+        <button type="button" class="demo-index-pill" data-door-target="2">03 // Lincoln First Demo</button>
+        <button type="button" class="demo-index-pill" data-door-target="3">04 // Chess + Modifiers</button>
+        <button type="button" class="demo-index-pill" data-door-target="4">05 // Chess Piece</button>
+        <button type="button" class="demo-index-pill" data-door-target="5">06 // Viewport Capture</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       SECTION 03: DIGITAL MEDIA LAB (LIVE INTERACTIVE SANDBOX)
        ========================================================================== -->
   <section id="lab" class="lab-section">
     <div class="container">
       <div class="section-header">
-        <span class="section-num">// 02. INTERACTIVE EXPERIMENT</span>
+        <span class="section-num">// 03. INTERACTIVE EXPERIMENT</span>
         <h2>DIGITAL MEDIA LAB</h2>
         <p>Direct procedural canvas sandbox. Switch rendering algorithms, tweak frequency parameters, or click inside the viewport to trigger kinetic shockwaves.</p>
       </div>
@@ -654,12 +836,12 @@
   </section>
 
   <!-- ==========================================================================
-       SECTION 03: CAPABILITIES // TECHNICAL MATRIX
+       SECTION 04: CAPABILITIES // TECHNICAL MATRIX
        ========================================================================== -->
   <section id="capabilities" class="skills-section">
     <div class="container">
       <div class="section-header">
-        <span class="section-num">// 03. CAPABILITIES</span>
+        <span class="section-num">// 04. CAPABILITIES</span>
         <h2>TECHNICAL & CREATIVE MATRIX</h2>
         <p>Combining engineering discipline with digital media craftsmanship to deliver robust, immersive web experiences.</p>
       </div>
@@ -747,7 +929,7 @@
   </section>
 
   <!-- ==========================================================================
-       SECTION 04: ABOUT & PHILOSOPHY
+       SECTION 05: ABOUT & PHILOSOPHY
        ========================================================================== -->
   <section id="about" class="about-section">
     <div class="container">
@@ -755,7 +937,7 @@
 
         <div class="about-text">
           <div class="section-header" style="margin-bottom: 2rem;">
-            <span class="section-num">// 04. BACKGROUND & ETHOS</span>
+            <span class="section-num">// 05. BACKGROUND & ETHOS</span>
             <h2>MINIMALIST CLARITY. DIGITAL CRAFT.</h2>
           </div>
 
@@ -868,13 +1050,13 @@
   </section>
 
   <!-- ==========================================================================
-       BOTTOM DRAGON LAIR // ANIMATED BLUE-FIRE BREATHING DRAGON
+       BOTTOM DRAGON LAIR // CLIMBING CHINESE DRAGON BREATHING FIRE
        ========================================================================== -->
-  <section id="dragon-lair" class="dragon-section" aria-label="Animated Dragon Breathing Blue Fire">
+  <section id="dragon-lair" class="dragon-section" aria-label="Animated Climbing Chinese Dragon Breathing Fire">
     <canvas id="dragon-canvas"></canvas>
     <div class="dragon-hud-badge" aria-hidden="true">
       <span class="dragon-hud-dot"></span>
-      <span>GUARDIAN // BLUE FIRE (CLICK TO ROAR)</span>
+      <span>CHINESE DRAGON // ASCENDING FIRE (CLICK TO ROAR)</span>
     </div>
   </section>
 
@@ -934,12 +1116,39 @@
           </div>
         </div>
 
-        <!-- 2D Image Pop-Up Panel -->
+        <!-- 2D Image Pop-Up Panel (Taped & Peelable Paper) -->
         <div id="popup-2d-panel" class="popup-panel">
           <div class="popup-img-wrap" id="popup-img-wrap">
-            <img id="lightbox-img" src="Image/image project.png" alt="Digital Media Asset Preview" />
+            <div class="paper-peel-stage paper-peel-stage--popup" id="popup-paper-peel" data-peel-stage>
+              <div class="paper-underlay" aria-hidden="true">
+                <div class="underlay-grid"></div>
+                <div class="underlay-content">
+                  <span class="underlay-tag">// STUDIO BACKING BOARD</span>
+                  <h4>FORM &amp; SHADE — UNDERLAY STUDY</h4>
+                  <p>JOSE E. GARCIA // ARCHIVE SHEET 04</p>
+                  <div class="underlay-specs">
+                    <span>1322 &times; 1132 PX</span>
+                    <span>&bull;</span>
+                    <span>RASTER PAPER LAYER</span>
+                  </div>
+                </div>
+              </div>
+              <div class="paper-peel-shadow" aria-hidden="true"></div>
+              <div class="paper-front-sheet">
+                <img id="lightbox-img" src="Image/image project.png" alt="Digital Media Asset Preview" draggable="false" />
+              </div>
+              <div class="paper-curl-back" aria-hidden="true"></div>
+              <div class="paper-tape paper-tape--tl" aria-hidden="true"></div>
+              <div class="paper-tape paper-tape--tr" aria-hidden="true"></div>
+              <div class="paper-tape paper-tape--bl" aria-hidden="true"></div>
+              <button type="button" class="paper-peel-handle" title="Drag to peel drawing like a piece of paper" aria-label="Drag corner to peel drawing">
+                <span class="peel-corner-tip"></span>
+                <span class="peel-corner-label">PEEL</span>
+              </button>
+            </div>
           </div>
           <div class="popup-img-toolbar">
+            <button type="button" class="model-btn paper-peel-toggle-btn" data-peel-toggle="popup-paper-peel">PEEL PAPER</button>
             <button type="button" class="model-btn" id="popup-img-zoom-btn">ZOOM: [FIT]</button>
           </div>
         </div>
@@ -951,6 +1160,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Individual Floating Pop-Up Windows for Demo Images -->
+  <div id="demo-windows-layer" class="demo-windows-layer" aria-live="polite"></div>
 
   <div id="toast-msg" class="toast-msg" role="status" aria-live="polite"></div>
 
