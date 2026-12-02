@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initArtworkWidget();
   initVinylPlayer();
   initDragonFire();
+  initHubDragons();
 });
 
 /* ==========================================================================
@@ -1444,25 +1445,25 @@ function initDragonFire() {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Muscular limb
+    // Muscular limb (Crimson Red with Dark Purple accents)
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.quadraticCurveTo(mx, my, x2, y2);
-    ctx.strokeStyle = '#18060b';
+    ctx.strokeStyle = '#4c0519';
     ctx.lineWidth = (isFore ? 13 : 15) * s;
     ctx.stroke();
 
-    ctx.strokeStyle = '#330a15';
+    ctx.strokeStyle = '#be123c';
     ctx.lineWidth = (isFore ? 7 : 9) * s;
     ctx.stroke();
 
-    // Elbow / wrist flame tuft
+    // Elbow / wrist flame tuft (Dark Purple)
     ctx.beginPath();
     ctx.moveTo(mx, my);
     ctx.lineTo(mx - 14 * s * (flipClaws ? -1 : 1), my + 12 * s);
     ctx.lineTo(mx - 4 * s * (flipClaws ? -1 : 1), my + 4 * s);
     ctx.closePath();
-    ctx.fillStyle = '#991b1b';
+    ctx.fillStyle = '#581c87';
     ctx.fill();
 
     // 4-5 sharp gripping talons
@@ -1473,7 +1474,7 @@ function initDragonFire() {
       ctx.beginPath();
       ctx.moveTo(x2, y2);
       ctx.quadraticCurveTo(tx + 9 * s * dir, ty - 5 * s, tx + 13 * s * dir, ty + 3 * s);
-      ctx.strokeStyle = '#dbeafe';
+      ctx.strokeStyle = '#e9d5ff';
       ctx.lineWidth = 2.0 * s;
       ctx.stroke();
     });
@@ -1486,8 +1487,8 @@ function initDragonFire() {
     // --- 0. Towering Dark Obsidian Mountain Crag that the Dragon Climbs ---
     const cragTopY = baseY - 375 * s;
     const cragGrad = ctx.createLinearGradient(pillarX - 90 * s, cragTopY, pillarX + 90 * s, baseY);
-    cragGrad.addColorStop(0, '#141826');
-    cragGrad.addColorStop(0.45, '#0b0c14');
+    cragGrad.addColorStop(0, '#1a0b24');
+    cragGrad.addColorStop(0.45, '#0d0614');
     cragGrad.addColorStop(1, '#040205');
 
     ctx.beginPath();
@@ -1504,16 +1505,16 @@ function initDragonFire() {
     ctx.closePath();
     ctx.fillStyle = cragGrad;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 36, 56, 0.25)';
+    ctx.strokeStyle = 'rgba(147, 51, 234, 0.35)';
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Crag edge cyan-blue highlight from the overhead fire
+    // Crag edge crimson-purple highlight
     ctx.beginPath();
     ctx.moveTo(pillarX - 18 * s, cragTopY);
     ctx.lineTo(pillarX + 26 * s, cragTopY + 34 * s);
     ctx.lineTo(pillarX + 44 * s, baseY - 245 * s);
-    ctx.strokeStyle = `rgba(0, 230, 255, ${0.22 + intensity * 0.45})`;
+    ctx.strokeStyle = `rgba(220, 20, 60, ${0.35 + intensity * 0.45})`;
     ctx.lineWidth = 2.0 * s;
     ctx.stroke();
 
@@ -1521,21 +1522,18 @@ function initDragonFire() {
     const N = 46;
     const spine = [];
     for (let i = 0; i <= N; i++) {
-      const u = i / N; // 0 = bottom tail, 1 = neck top
-      // Climb height from baseY - 8*s up to baseY - 318*s
+      const u = i / N;
       const climbY = baseY - (10 + u * 308) * s + Math.sin(t * 2.6 - u * 4.5) * 3.5 * s;
-      // Bold S-curve coiling upward around the pillar
       const coilX =
         Math.sin(u * Math.PI * 2.35 - 0.6) * (54 - u * 18) * s +
         Math.sin(u * 9.0 - t * 3.4) * (5.5 + (1 - u) * 3.5) * s +
         u * 48 * s;
       const sx = pillarX - 18 * s + coilX;
-      // Radius tapers from tail (4) to mid-body (21) to neck (14)
       const radius = (4 + Math.sin(Math.pow(u, 0.72) * Math.PI) * 18 + (u > 0.7 ? (1 - u) * 8 : 0)) * s;
       spine.push({ x: sx, y: climbY, r: radius, u });
     }
 
-    // Back limbs (drawn behind body)
+    // Back limbs
     const hindAttach = spine[14];
     const foreAttachBack = spine[31];
     const climbStrideA = Math.sin(t * 2.8) * 10 * s;
@@ -1565,7 +1563,7 @@ function initDragonFire() {
       false
     );
 
-    // --- 2. Flaming Chinese Dragon Tail Plume (bottom end spine[0]) ---
+    // --- 2. Flaming Crimson & Dark-Purple Tail Plume ---
     const t0 = spine[0];
     ctx.save();
     ctx.beginPath();
@@ -1573,11 +1571,14 @@ function initDragonFire() {
     ctx.quadraticCurveTo(t0.x - 30 * s, t0.y + 12 * s, t0.x - 52 * s, t0.y - 6 * s + Math.sin(t * 4) * 5 * s);
     ctx.quadraticCurveTo(t0.x - 24 * s, t0.y - 10 * s, t0.x, t0.y - 3 * s);
     ctx.closePath();
-    ctx.fillStyle = '#dc2626';
+    const tailPlumeGrad = ctx.createLinearGradient(t0.x - 52 * s, t0.y, t0.x, t0.y);
+    tailPlumeGrad.addColorStop(0, '#6b21a8');
+    tailPlumeGrad.addColorStop(1, '#dc143c');
+    ctx.fillStyle = tailPlumeGrad;
     ctx.fill();
     ctx.restore();
 
-    // --- 3. Serpentine Body Segments (Back-to-Front from Tail to Neck) ---
+    // --- 3. Serpentine Body Segments (Crimson Red with Dark Purple Accents) ---
     for (let i = 0; i < N; i++) {
       const p1 = spine[i];
       const p2 = spine[i + 1];
@@ -1587,7 +1588,6 @@ function initDragonFire() {
       const nx = -dy / len;
       const ny = dx / len;
 
-      // Dorsal segment polygon
       ctx.beginPath();
       ctx.moveTo(p1.x + nx * p1.r, p1.y + ny * p1.r);
       ctx.lineTo(p2.x + nx * p2.r, p2.y + ny * p2.r);
@@ -1601,32 +1601,33 @@ function initDragonFire() {
         p1.x + nx * p1.r,
         p1.y + ny * p1.r
       );
-      segGrad.addColorStop(0, '#0d0f18');
-      segGrad.addColorStop(0.5, i % 2 === 0 ? '#2b0711' : '#3a0a16');
-      segGrad.addColorStop(1, '#581120');
+      segGrad.addColorStop(0, '#2e0845');
+      segGrad.addColorStop(0.35, i % 2 === 0 ? '#991b1b' : '#b91c1c');
+      segGrad.addColorStop(0.78, '#dc143c');
+      segGrad.addColorStop(1, '#f43f5e');
       ctx.fillStyle = segGrad;
       ctx.fill();
 
-      // Ventral belly scale band (cream-gold / faint cyan rim)
+      // Dark Purple ventral belly scale band
       ctx.beginPath();
       ctx.moveTo(p1.x - nx * p1.r * 0.95, p1.y - ny * p1.r * 0.95);
       ctx.lineTo(p2.x - nx * p2.r * 0.95, p2.y - ny * p2.r * 0.95);
       ctx.strokeStyle = p1.u > 0.65
-        ? `rgba(110, 235, 255, ${0.35 + intensity * 0.4})`
-        : 'rgba(220, 175, 115, 0.42)';
-      ctx.lineWidth = 2.6 * s;
+        ? `rgba(168, 85, 247, ${0.55 + intensity * 0.35})`
+        : 'rgba(107, 33, 168, 0.78)';
+      ctx.lineWidth = 2.8 * s;
       ctx.stroke();
 
-      // Scale arc detail every 2nd segment
+      // Scale arc detail
       if (i % 2 === 0 && i > 3) {
         ctx.beginPath();
         ctx.arc((p1.x + p2.x) * 0.5, (p1.y + p2.y) * 0.5, p1.r * 0.45, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255, 65, 85, 0.22)';
+        ctx.strokeStyle = 'rgba(255, 80, 100, 0.32)';
         ctx.lineWidth = 1.0 * s;
         ctx.stroke();
       }
 
-      // Dorsal ridge spine / flame crest
+      // Dark Purple dorsal ridge spines
       if (i % 2 === 1 && i > 2) {
         const spBaseX = p1.x + nx * p1.r * 0.9;
         const spBaseY = p1.y + ny * p1.r * 0.9;
@@ -1637,12 +1638,15 @@ function initDragonFire() {
         ctx.lineTo(spTipX, spTipY);
         ctx.lineTo(spBaseX + (dx / len) * 4 * s, spBaseY + (dy / len) * 4 * s);
         ctx.closePath();
-        ctx.fillStyle = p1.u > 0.72 ? '#0ea5e9' : '#b91c1c';
+        ctx.fillStyle = p1.u > 0.72 ? '#7e22ce' : '#4c1d95';
         ctx.fill();
+        ctx.strokeStyle = 'rgba(216, 180, 254, 0.35)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
       }
     }
 
-    // Front gripping climbing limbs (drawn in front of body)
+    // Front gripping climbing limbs
     const hindFront = spine[18];
     const foreFront = spine[35];
 
@@ -1670,13 +1674,12 @@ function initDragonFire() {
       true
     );
 
-    // --- 4. Iconic Chinese Dragon Head at Top of Climb (facing upper-right) ---
+    // --- 4. Crimson & Dark-Purple Chinese Dragon Head ---
     const neckTop = spine[N];
     const headX = neckTop.x + 12 * s;
     const headY = neckTop.y - 10 * s;
-    const headTilt = -0.24 - intensity * 0.1; // tilted upward as it climbs & breathes fire
+    const headTilt = -0.24 - intensity * 0.1;
 
-    // Exact mouth fire origin inside open jaws
     const mxLocal = 38;
     const myLocal = 5;
     const mouthX = headX + (mxLocal * Math.cos(headTilt) - myLocal * Math.sin(headTilt)) * s;
@@ -1688,7 +1691,7 @@ function initDragonFire() {
     ctx.scale(s, s);
     ctx.rotate(headTilt);
 
-    // Flowing Wild Neck & Cheek Mane
+    // Flowing Wild Dark-Purple & Crimson Neck Mane
     ctx.beginPath();
     ctx.moveTo(-6, -12);
     ctx.lineTo(-42, -32);
@@ -1700,15 +1703,15 @@ function initDragonFire() {
     ctx.lineTo(-34, 28);
     ctx.lineTo(-6, 16);
     ctx.closePath();
-    const maneGrad = ctx.createLinearGradient(-50, -25, -4, 15);
-    maneGrad.addColorStop(0, '#991b1b');
-    maneGrad.addColorStop(0.6, '#dc2626');
-    maneGrad.addColorStop(1, '#1e1b2e');
+    const maneGrad = ctx.createLinearGradient(-52, -25, -4, 15);
+    maneGrad.addColorStop(0, '#3b0764');
+    maneGrad.addColorStop(0.5, '#6b21a8');
+    maneGrad.addColorStop(1, '#be123c');
     ctx.fillStyle = maneGrad;
     ctx.fill();
 
-    // Branching Stag Antlers (signature Chinese dragon crown)
-    ctx.strokeStyle = '#e2d4b7';
+    // Branching Stag Antlers (Dark Purple with Lavender Highlights)
+    ctx.strokeStyle = '#7e22ce';
     ctx.lineCap = 'round';
     ctx.lineWidth = 3.6;
     ctx.beginPath();
@@ -1720,9 +1723,8 @@ function initDragonFire() {
     ctx.quadraticCurveTo(-48, -62, -64, -66);
     ctx.stroke();
 
-    // Secondary antler slightly offset for depth
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#d8b4fe';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(2, -14);
     ctx.quadraticCurveTo(-16, -36, -42, -48);
@@ -1730,17 +1732,17 @@ function initDragonFire() {
     ctx.quadraticCurveTo(-12, -48, -24, -58);
     ctx.stroke();
 
-    // Glowing Blue Fire Throat Core
+    // Glowing Throat Fire Core
     const throatGlow = ctx.createRadialGradient(28, 5, 1, 30, 5, 28);
     throatGlow.addColorStop(0, `rgba(255, 255, 255, ${0.75 + intensity * 0.25})`);
     throatGlow.addColorStop(0.35, `rgba(0, 240, 255, ${0.65 + intensity * 0.35})`);
-    throatGlow.addColorStop(1, 'rgba(0, 100, 255, 0)');
+    throatGlow.addColorStop(1, 'rgba(107, 33, 168, 0)');
     ctx.fillStyle = throatGlow;
     ctx.beginPath();
     ctx.arc(30, 5, 28, 0, Math.PI * 2);
     ctx.fill();
 
-    // Articulated Lower Jaw (hinged at (2, 7))
+    // Articulated Lower Jaw
     ctx.save();
     ctx.translate(2, 7);
     ctx.rotate(jawOpen);
@@ -1751,23 +1753,23 @@ function initDragonFire() {
     ctx.quadraticCurveTo(58, 8, 46, 11);
     ctx.quadraticCurveTo(18, 13, -8, 10);
     ctx.closePath();
-    ctx.fillStyle = '#240710';
+    ctx.fillStyle = '#881337';
     ctx.fill();
-    ctx.strokeStyle = `rgba(0, 240, 255, ${0.4 + intensity * 0.4})`;
+    ctx.strokeStyle = `rgba(168, 85, 247, ${0.5 + intensity * 0.4})`;
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // Chin beard / tuft
+    // Dark-purple chin beard
     ctx.beginPath();
     ctx.moveTo(18, 11);
     ctx.lineTo(-10, 24);
     ctx.lineTo(4, 11);
     ctx.closePath();
-    ctx.fillStyle = '#b91c1c';
+    ctx.fillStyle = '#581c87';
     ctx.fill();
 
     // Lower fangs
-    ctx.fillStyle = '#e0f7ff';
+    ctx.fillStyle = '#f3e8ff';
     [16, 28, 40, 49].forEach((fx, idx) => {
       const fh = idx === 3 ? 8 : 5.5;
       ctx.beginPath();
@@ -1779,28 +1781,29 @@ function initDragonFire() {
     });
     ctx.restore();
 
-    // Upper Skull, Flared Chinese Dragon Snout & Curled Nose
+    // Upper Skull & Snout (Crimson Red with Dark Purple Trim)
     ctx.beginPath();
     ctx.moveTo(-12, 4);
     ctx.quadraticCurveTo(-8, -16, 12, -18);
     ctx.lineTo(28, -14);
     ctx.lineTo(50, -11);
-    ctx.quadraticCurveTo(62, -20, 68, -12); // curled nasal crest
+    ctx.quadraticCurveTo(62, -20, 68, -12);
     ctx.quadraticCurveTo(72, -4, 65, 4);
     ctx.lineTo(10, 4);
     ctx.closePath();
 
     const skullGrad = ctx.createLinearGradient(-10, -18, 70, 5);
-    skullGrad.addColorStop(0, '#2a0711');
-    skullGrad.addColorStop(0.55, '#3b0c18');
-    skullGrad.addColorStop(1, '#1d3252');
+    skullGrad.addColorStop(0, '#581c87');
+    skullGrad.addColorStop(0.35, '#991b1b');
+    skullGrad.addColorStop(0.75, '#dc143c');
+    skullGrad.addColorStop(1, '#f43f5e');
     ctx.fillStyle = skullGrad;
     ctx.fill();
-    ctx.strokeStyle = `rgba(0, 240, 255, ${0.45 + intensity * 0.45})`;
+    ctx.strokeStyle = `rgba(192, 132, 252, ${0.5 + intensity * 0.4})`;
     ctx.lineWidth = 1.3;
     ctx.stroke();
 
-    // Bushy Flame-like Eyebrow Crest
+    // Dark-Purple Flame Eyebrow Crest
     ctx.beginPath();
     ctx.moveTo(4, -15);
     ctx.lineTo(-8, -25);
@@ -1808,11 +1811,11 @@ function initDragonFire() {
     ctx.lineTo(20, -24);
     ctx.lineTo(24, -14);
     ctx.closePath();
-    ctx.fillStyle = '#dc2626';
+    ctx.fillStyle = '#4c1d95';
     ctx.fill();
 
     // Upper fangs
-    ctx.fillStyle = '#e6fbff';
+    ctx.fillStyle = '#f3e8ff';
     [18, 30, 42, 54, 62].forEach((fx, idx) => {
       const fh = idx >= 3 ? 8 : 5.5;
       ctx.beginPath();
@@ -1823,12 +1826,12 @@ function initDragonFire() {
       ctx.fill();
     });
 
-    // Long Flowing Chinese Dragon Whiskers (Barbels) streaming from snout
+    // Long Flowing Whiskers (Purple-lit)
     const wWave1 = Math.sin(t * 4.2) * 14;
     const wWave2 = Math.cos(t * 3.8) * 12;
     ctx.save();
-    ctx.strokeStyle = 'rgba(130, 245, 255, 0.82)';
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = 'rgba(192, 132, 252, 0.88)';
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
     ctx.moveTo(58, -6);
     ctx.bezierCurveTo(32, -32 + wWave1 * 0.5, -18, -36 + wWave1, -68, -20 - wWave1 * 0.7);
@@ -1837,7 +1840,7 @@ function initDragonFire() {
     ctx.stroke();
     ctx.restore();
 
-    // Fierce Glowing Ice-Blue Eye
+    // Fierce Glowing Eye
     ctx.save();
     ctx.shadowColor = '#00f0ff';
     ctx.shadowBlur = 14;
@@ -2001,11 +2004,13 @@ function initDemosHub() {
   let currentAngle = 0;
   let targetAngle = null;
   let isRotating = true;
+  let isMouseDragging = false;
+  let dragVelocity = 0;
   let topWindowZ = 1205;
   let openedCount = 0;
 
   function getRadius() {
-    return window.innerWidth <= 768 ? 215 : 340;
+    return window.innerWidth <= 768 ? 155 : 225;
   }
 
   function layoutDoors() {
@@ -2021,8 +2026,8 @@ function initDemosHub() {
     if (statusPill) statusPill.classList.toggle('paused', !isRotating);
     if (statusText) {
       statusText.textContent = isRotating
-        ? 'DOORS: [ROTATING] — PRESS SPACEBAR TO STOP'
-        : 'DOORS: [STOPPED] — PRESS SPACEBAR TO ROTATE';
+        ? 'DOORS: [ROTATING] — DRAG WITH MOUSE OR PRESS SPACEBAR'
+        : 'DOORS: [STOPPED] — DRAG WITH MOUSE OR PRESS SPACEBAR';
     }
     if (toggleBtn) {
       toggleBtn.textContent = isRotating ? 'STOP [SPACE]' : 'ROTATE [SPACE]';
@@ -2223,16 +2228,77 @@ function initDemosHub() {
     });
   });
 
+  // Mouse drag rotation on the rotating doors stage
+  if (stage) {
+    let dragStartX = 0;
+    let dragStartAngle = 0;
+    let lastClientX = 0;
+    let didDrag = false;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      isMouseDragging = true;
+      didDrag = false;
+      dragStartX = e.clientX;
+      lastClientX = e.clientX;
+      dragStartAngle = currentAngle;
+      dragVelocity = 0;
+      targetAngle = null;
+      stage.classList.add('is-dragging');
+      if (stage.setPointerCapture) {
+        try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!isMouseDragging) return;
+      const totalDx = e.clientX - dragStartX;
+      if (Math.abs(totalDx) > 4) {
+        didDrag = true;
+        if (isRotating) {
+          isRotating = false;
+          updateRotationUI();
+        }
+      }
+      if (didDrag) {
+        const stepDx = e.clientX - lastClientX;
+        dragVelocity = stepDx * 0.35;
+        currentAngle = dragStartAngle + totalDx * 0.45;
+      }
+      lastClientX = e.clientX;
+    });
+
+    function endStageDrag(e) {
+      if (!isMouseDragging) return;
+      isMouseDragging = false;
+      stage.classList.remove('is-dragging');
+      if (stage.releasePointerCapture && e && e.pointerId !== undefined) {
+        try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+    }
+
+    stage.addEventListener('pointerup', endStageDrag);
+    stage.addEventListener('pointercancel', endStageDrag);
+  }
+
   // Animation loop for smooth 3D rotating doors
   function animateDoors() {
-    if (isRotating) {
-      currentAngle -= 0.28;
-    } else if (targetAngle !== null) {
-      const diff = targetAngle - currentAngle;
-      currentAngle += diff * 0.12;
-      if (Math.abs(diff) < 0.08) {
-        currentAngle = targetAngle;
-        targetAngle = null;
+    if (!isMouseDragging) {
+      if (Math.abs(dragVelocity) > 0.03) {
+        currentAngle += dragVelocity;
+        dragVelocity *= 0.93;
+      } else {
+        dragVelocity = 0;
+        if (isRotating) {
+          currentAngle -= 0.28;
+        } else if (targetAngle !== null) {
+          const diff = targetAngle - currentAngle;
+          currentAngle += diff * 0.12;
+          if (Math.abs(diff) < 0.08) {
+            currentAngle = targetAngle;
+            targetAngle = null;
+          }
+        }
       }
     }
 
@@ -2247,6 +2313,224 @@ function initDemosHub() {
 
   updateRotationUI();
   animateDoors();
+}
+
+/* ==========================================================================
+   HUB DRAGONS // CRIMSON RED & DARK PURPLE CHINESE DRAGONS AT EACH HUB
+   ========================================================================== */
+function initHubDragons() {
+  const hubIds = ['works', 'demos', 'lab', 'capabilities', 'about', 'contact'];
+  const entries = [];
+
+  hubIds.forEach((id, idx) => {
+    const sec = document.getElementById(id);
+    if (!sec) return;
+    sec.setAttribute('data-hub-dragon', 'true');
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hub-dragon-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    sec.appendChild(canvas);
+    entries.push({
+      sec,
+      canvas,
+      ctx: canvas.getContext('2d'),
+      phase: idx * 1.15,
+      visible: true,
+      w: 230,
+      h: 145
+    });
+  });
+
+  if (!entries.length) return;
+
+  function resizeAll() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    entries.forEach(item => {
+      const w = item.canvas.clientWidth || 230;
+      const h = item.canvas.clientHeight || 145;
+      item.w = w;
+      item.h = h;
+      item.canvas.width = Math.floor(w * dpr);
+      item.canvas.height = Math.floor(h * dpr);
+      item.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
+  }
+  resizeAll();
+  window.addEventListener('resize', resizeAll);
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    const obs = new IntersectionObserver((items) => {
+      items.forEach(entry => {
+        const match = entries.find(e => e.sec === entry.target);
+        if (match) match.visible = entry.isIntersecting;
+      });
+    }, { rootMargin: '120px' });
+    entries.forEach(e => obs.observe(e.sec));
+  }
+
+  let time = 0;
+
+  function drawHubChineseDragon(item) {
+    const { ctx, w, h, phase } = item;
+    const s = Math.min(w / 230, h / 145);
+    const t = time + phase;
+    ctx.clearRect(0, 0, w, h);
+
+    // Sinuous Chinese dragon coiling across the top-right corner of the hub
+    const N = 26;
+    const spine = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const sx = (26 + u * 145) * s;
+      const sy = (108 - u * 56 + Math.sin(u * Math.PI * 2.2 - t * 2.8) * 14) * s;
+      const r = (2.5 + Math.sin(Math.pow(u, 0.7) * Math.PI) * 7.5) * s;
+      spine.push({ x: sx, y: sy, r, u });
+    }
+
+    // Crimson & Dark Purple serpentine body
+    for (let i = 0; i < N; i++) {
+      const p1 = spine[i];
+      const p2 = spine[i + 1];
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+
+      ctx.beginPath();
+      ctx.moveTo(p1.x + nx * p1.r, p1.y + ny * p1.r);
+      ctx.lineTo(p2.x + nx * p2.r, p2.y + ny * p2.r);
+      ctx.lineTo(p2.x - nx * p2.r, p2.y - ny * p2.r);
+      ctx.lineTo(p1.x - nx * p1.r, p1.y - ny * p1.r);
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(p1.x, p1.y - p1.r, p1.x, p1.y + p1.r);
+      grad.addColorStop(0, '#dc143c');
+      grad.addColorStop(0.65, '#991b1b');
+      grad.addColorStop(1, '#3b0764');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Dark purple belly accent
+      ctx.beginPath();
+      ctx.moveTo(p1.x - nx * p1.r * 0.9, p1.y - ny * p1.r * 0.9);
+      ctx.lineTo(p2.x - nx * p2.r * 0.9, p2.y - ny * p2.r * 0.9);
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.65)';
+      ctx.lineWidth = 1.4 * s;
+      ctx.stroke();
+
+      // Dorsal dark purple ridge spines
+      if (i % 2 === 1 && i > 2) {
+        const bx = p1.x + nx * p1.r * 0.95;
+        const by = p1.y + ny * p1.r * 0.95;
+        ctx.beginPath();
+        ctx.moveTo(bx - 2 * s, by);
+        ctx.lineTo(bx + nx * 5.5 * s, by + ny * 5.5 * s);
+        ctx.lineTo(bx + 2 * s, by);
+        ctx.closePath();
+        ctx.fillStyle = '#6b21a8';
+        ctx.fill();
+      }
+    }
+
+    // Tail plume
+    const t0 = spine[0];
+    ctx.beginPath();
+    ctx.moveTo(t0.x, t0.y);
+    ctx.quadraticCurveTo(t0.x - 14 * s, t0.y + 6 * s, t0.x - 20 * s, t0.y - 4 * s);
+    ctx.quadraticCurveTo(t0.x - 8 * s, t0.y - 5 * s, t0.x, t0.y - 2 * s);
+    ctx.closePath();
+    ctx.fillStyle = '#7e22ce';
+    ctx.fill();
+
+    // Chinese Dragon Head
+    const top = spine[N];
+    ctx.save();
+    ctx.translate(top.x + 2 * s, top.y);
+    ctx.scale(s, s);
+    ctx.rotate(-0.18 + Math.sin(t * 2.2) * 0.06);
+
+    // Dark-purple mane
+    ctx.beginPath();
+    ctx.moveTo(-4, -5);
+    ctx.lineTo(-18, -14);
+    ctx.lineTo(-10, -3);
+    ctx.lineTo(-20, 4);
+    ctx.lineTo(-4, 6);
+    ctx.closePath();
+    ctx.fillStyle = '#581c87';
+    ctx.fill();
+
+    // Antlers
+    ctx.strokeStyle = '#a855f7';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-2, -6);
+    ctx.quadraticCurveTo(-12, -18, -24, -22);
+    ctx.moveTo(-11, -15);
+    ctx.lineTo(-13, -25);
+    ctx.stroke();
+
+    // Crimson snout & open jaw
+    ctx.beginPath();
+    ctx.moveTo(-5, 2);
+    ctx.quadraticCurveTo(-2, -8, 10, -7);
+    ctx.lineTo(24, -4);
+    ctx.quadraticCurveTo(28, -8, 30, -2);
+    ctx.lineTo(24, 3);
+    ctx.lineTo(2, 3);
+    ctx.closePath();
+    ctx.fillStyle = '#dc143c';
+    ctx.fill();
+
+    // Lower jaw
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.lineTo(22, 9);
+    ctx.lineTo(18, 13);
+    ctx.lineTo(-2, 8);
+    ctx.closePath();
+    ctx.fillStyle = '#881337';
+    ctx.fill();
+
+    // Flowing whiskers
+    ctx.strokeStyle = 'rgba(216, 180, 254, 0.85)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(24, -1);
+    ctx.quadraticCurveTo(10, -14 + Math.sin(t * 4) * 4, -14, -8);
+    ctx.moveTo(23, 2);
+    ctx.quadraticCurveTo(8, 12 + Math.cos(t * 4) * 4, -12, 10);
+    ctx.stroke();
+
+    // Glowing eye
+    ctx.beginPath();
+    ctx.arc(8, -3, 1.8, 0, Math.PI * 2);
+    ctx.fillStyle = '#f43f5e';
+    ctx.fill();
+
+    // Subtle crimson-purple fire puff from jaws
+    const puffGrad = ctx.createRadialGradient(26, 5, 1, 34, 5, 16);
+    puffGrad.addColorStop(0, 'rgba(244, 63, 94, 0.85)');
+    puffGrad.addColorStop(0.5, 'rgba(147, 51, 234, 0.45)');
+    puffGrad.addColorStop(1, 'rgba(88, 28, 135, 0)');
+    ctx.fillStyle = puffGrad;
+    ctx.beginPath();
+    ctx.arc(32, 5, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function animateHubs() {
+    time += 0.016;
+    entries.forEach(item => {
+      if (item.visible) drawHubChineseDragon(item);
+    });
+    requestAnimationFrame(animateHubs);
+  }
+
+  animateHubs();
 }
 
 /* ==========================================================================
