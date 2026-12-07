@@ -3517,3 +3517,52 @@ body.has-fullscreen-modal {
   font-size: 0.66rem;
   color: var(--text-secondary);
 }
+
+/* ==========================================================================
+   SCROLL TYPEWRITER TEXT & MEDIA POP-UP REVEAL ANIMATIONS
+   ========================================================================== */
+.typing-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 3px;
+  vertical-align: -0.1em;
+  background-color: var(--emerald-bright);
+  box-shadow: 0 0 8px var(--emerald-green);
+  animation: typing-caret-blink 0.65s steps(1, end) infinite;
+  pointer-events: none;
+}
+
+.hero-subtitle .typing-caret {
+  margin-left: -0.45rem;
+}
+
+@keyframes typing-caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.scroll-pop-media {
+  opacity: 0;
+  transform: translateY(34px) scale(0.84);
+  transition:
+    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1) var(--pop-delay, 0ms),
+    transform 0.68s cubic-bezier(0.22, 1.28, 0.36, 1) var(--pop-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.scroll-pop-media.is-popped {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-pop-media {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .typing-caret {
+    display: none !important;
+  }
+}

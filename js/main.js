@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initVinylPlayer();
   initDragonFire();
   initHubDragons();
+  initScrollTypewriterAndPopups();
 });
 
 /* ==========================================================================
@@ -790,7 +791,13 @@ function initArtworkWidget() {
       if (reticleCoord) reticleCoord.textContent = 'TARGET: [3D OBJECT]';
     } else {
       if (viewport3D) viewport3D.classList.remove('active');
-      if (viewport2D) viewport2D.classList.add('active');
+      if (viewport2D) {
+        viewport2D.classList.add('active');
+        const peelStage = viewport2D.querySelector('.paper-peel-stage.scroll-pop-media');
+        if (peelStage && !peelStage.classList.contains('is-popped')) {
+          requestAnimationFrame(() => peelStage.classList.add('is-popped'));
+        }
+      }
       tabBtns.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-target-view') === '2d'));
       if (stageTag) stageTag.textContent = '✦ 2D ARTWORK WIDGET';
       if (telemetry) telemetry.textContent = 'DOCK: SIDE RAIL // 2D ART';
@@ -2745,4 +2752,293 @@ function initPaperPeel() {
       }
     });
   });
+}
+
+/* ==========================================================================
+   SCROLL-DRIVEN TYPEWRITER TEXT & MEDIA POP-UP REVEAL
+   ========================================================================== */
+function initScrollTypewriterAndPopups() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return;
+  }
+
+  // 1. Scroll Pop-Up Media & Images
+  const mediaTargets = Array.from(document.querySelectorAll(
+    '.project-visual-preview, #artwork-model-viewer, .artwork-main-stage .paper-peel-stage, .side-preview-thumb, .turntable-platter, .lab-viewport'
+  ));
+  const doorMediaEls = Array.from(document.querySelectorAll('#revolving-stage .door-media'));
+  const revolvingStage = document.getElementById('revolving-stage');
+
+  mediaTargets.forEach((el, idx) => {
+    el.classList.add('scroll-pop-media');
+    if (el.classList.contains('project-visual-preview')) {
+      el.style.setProperty('--pop-delay', `${(idx % 3) * 85}ms`);
+    }
+  });
+
+  doorMediaEls.forEach((el, idx) => {
+    el.classList.add('scroll-pop-media');
+    el.style.setProperty('--pop-delay', `${idx * 85}ms`);
+  });
+
+  function popMediaElement(el) {
+    if (!el || el.classList.contains('is-popped')) return;
+    requestAnimationFrame(() => el.classList.add('is-popped'));
+  }
+
+  function popAllDoors() {
+    doorMediaEls.forEach(popMediaElement);
+  }
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    const mediaObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const isAbove = !entry.isIntersecting && entry.boundingClientRect.bottom < 0;
+        if (entry.isIntersecting || isAbove) {
+          if (entry.target === revolvingStage) {
+            popAllDoors();
+          } else {
+            popMediaElement(entry.target);
+          }
+          mediaObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+    mediaTargets.forEach(el => mediaObserver.observe(el));
+    if (revolvingStage) mediaObserver.observe(revolvingStage);
+  } else {
+    mediaTargets.forEach(popMediaElement);
+    popAllDoors();
+  }
+
+  // 2. Letter-by-Letter Typewriter Reveal (Entry Hero + Scroll Sections)
+  function prepareTypeTarget(el) {
+    if (!el || el.dataset.typePrepared === '1') return null;
+    el.dataset.typePrepared = '1';
+
+    const isPre = el.tagName === 'PRE' || Boolean(el.closest('pre'));
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    const rawNodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      rawNodes.push(node);
+    }
+
+    const segments = [];
+    rawNodes.forEach((n, idx) => {
+      let text = n.nodeValue || '';
+      if (!isPre) {
+        text = text.replace(/\s+/g, ' ');
+        if (idx === 0) text = text.replace(/^\s+/, '');
+        if (idx === rawNodes.length - 1) text = text.replace(/\s+$/, '');
+      }
+      if (text.length > 0) {
+        segments.push({ node: n, fullText: text });
+      } else {
+        n.nodeValue = '';
+      }
+    });
+
+    const totalChars = segments.reduce((sum, s) => sum + s.fullText.length, 0);
+    if (!totalChars) return null;
+
+    const rect = el.getBoundingClientRect();
+    if (rect.height > 0) {
+      el.style.minHeight = `${Math.ceil(rect.height)}px`;
+    }
+
+    segments.forEach(s => { s.node.nodeValue = ''; });
+
+    return { el, segments, totalChars, isPre, started: false, done: false };
+  }
+
+  function revealImmediate(entry) {
+    if (!entry || entry.done) return;
+    entry.started = true;
+    entry.done = true;
+    entry.segments.forEach(s => { s.node.nodeValue = s.fullText; });
+    const oldCaret = entry.el.querySelector(':scope > .typing-caret');
+    if (oldCaret) oldCaret.remove();
+    entry.el.style.minHeight = '';
+  }
+
+  function runTypeEntry(entry, msPerChar) {
+    return new Promise((resolve) => {
+      if (!entry || entry.done) {
+        resolve();
+        return;
+      }
+      entry.started = true;
+
+      const caret = document.createElement('span');
+      caret.className = 'typing-caret';
+      caret.setAttribute('aria-hidden', 'true');
+      entry.el.appendChild(caret);
+
+      let segIdx = 0;
+      let charIdx = 0;
+      let lastTime = performance.now();
+      let acc = 0;
+
+      function step(now) {
+        if (entry.done) {
+          resolve();
+          return;
+        }
+
+        const dt = Math.min(60, now - lastTime);
+        lastTime = now;
+        acc += dt;
+
+        while (acc >= msPerChar && segIdx < entry.segments.length) {
+          acc -= msPerChar;
+          const seg = entry.segments[segIdx];
+          charIdx += 1;
+          while (charIdx < seg.fullText.length && /\s/.test(seg.fullText[charIdx - 1])) {
+            charIdx += 1;
+          }
+          seg.node.nodeValue = seg.fullText.slice(0, charIdx);
+          if (charIdx >= seg.fullText.length) {
+            segIdx += 1;
+            charIdx = 0;
+          }
+        }
+
+        if (segIdx >= entry.segments.length) {
+          entry.done = true;
+          caret.remove();
+          entry.el.style.minHeight = '';
+          resolve();
+          return;
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      requestAnimationFrame(step);
+    });
+  }
+
+  function computeCharSpeed(entry) {
+    if (entry.isPre) return 5;
+    if (entry.totalChars <= 24) return 26;
+    if (entry.totalChars <= 60) return 18;
+    if (entry.totalChars <= 130) return 12;
+    return 8;
+  }
+
+  async function typeSequence(entries) {
+    for (const entry of entries) {
+      if (!entry || entry.done) continue;
+      await runTypeEntry(entry, computeCharSpeed(entry));
+    }
+  }
+
+  function buildGroup(container, selectors) {
+    if (!container) return [];
+    const items = [];
+    selectors.forEach(sel => {
+      container.querySelectorAll(sel).forEach(el => {
+        const prepared = prepareTypeTarget(el);
+        if (prepared) items.push(prepared);
+      });
+    });
+    return items;
+  }
+
+  // Hero entry typing sequence (runs immediately on site load)
+  const heroEl = document.getElementById('hero');
+  const heroPrimarySeq = buildGroup(heroEl, [
+    '.status-badge > span:last-child',
+    '.hero-title',
+    '.hero-subtitle',
+    '.hero-desc'
+  ]);
+  const heroMetrics = buildGroup(heroEl, ['.metric-label']);
+
+  if (heroPrimarySeq.length) {
+    typeSequence(heroPrimarySeq);
+  }
+  heroMetrics.forEach((entry, idx) => {
+    setTimeout(() => runTypeEntry(entry, 20), 220 + idx * 90);
+  });
+
+  // Scroll-triggered typing groups for sections, cards, about, terminal & contact
+  const scrollGroups = [];
+
+  document.querySelectorAll('.section-header').forEach(header => {
+    const entries = buildGroup(header, ['.section-num', 'h2', 'p']);
+    if (entries.length) scrollGroups.push({ trigger: header, entries, triggered: false });
+  });
+
+  document.querySelectorAll('.project-card').forEach(card => {
+    const entries = buildGroup(card, ['.project-category', '.project-title', '.project-desc']);
+    if (entries.length) scrollGroups.push({ trigger: card, entries, triggered: false });
+  });
+
+  if (revolvingStage) {
+    const doorTitles = buildGroup(revolvingStage, ['.door-footer h3']);
+    if (doorTitles.length) {
+      scrollGroups.push({ trigger: revolvingStage, entries: doorTitles, triggered: false, parallel: true });
+    }
+  }
+
+  document.querySelectorAll('.skill-category-card').forEach(card => {
+    const entries = buildGroup(card, ['h3', 'p']);
+    if (entries.length) scrollGroups.push({ trigger: card, entries, triggered: false });
+  });
+
+  const aboutText = document.querySelector('.about-text');
+  if (aboutText) {
+    const entries = buildGroup(aboutText, [':scope > p', '.highlight-box h4', '.highlight-box p']);
+    if (entries.length) scrollGroups.push({ trigger: aboutText, entries, triggered: false });
+  }
+
+  const aboutCode = document.querySelector('.about-card-terminal .terminal-code-body');
+  if (aboutCode) {
+    const prepared = prepareTypeTarget(aboutCode);
+    if (prepared) scrollGroups.push({ trigger: aboutCode, entries: [prepared], triggered: false });
+  }
+
+  const contactCard = document.querySelector('.contact-card');
+  if (contactCard) {
+    const entries = buildGroup(contactCard, ['.mono-label', 'h2', 'p']);
+    if (entries.length) scrollGroups.push({ trigger: contactCard, entries, triggered: false });
+  }
+
+  const groupByTrigger = new Map();
+  scrollGroups.forEach(g => groupByTrigger.set(g.trigger, g));
+
+  function activateGroup(group, immediate) {
+    if (!group || group.triggered) return;
+    group.triggered = true;
+    if (immediate) {
+      group.entries.forEach(revealImmediate);
+    } else if (group.parallel) {
+      group.entries.forEach((entry, idx) => {
+        setTimeout(() => runTypeEntry(entry, computeCharSpeed(entry)), idx * 75);
+      });
+    } else {
+      typeSequence(group.entries);
+    }
+  }
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    const textObserver = new IntersectionObserver((obsEntries) => {
+      obsEntries.forEach(obsEntry => {
+        const group = groupByTrigger.get(obsEntry.target);
+        if (!group) return;
+        const isAbove = !obsEntry.isIntersecting && obsEntry.boundingClientRect.bottom < 0;
+        if (obsEntry.isIntersecting || isAbove) {
+          activateGroup(group, isAbove);
+          textObserver.unobserve(obsEntry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+    scrollGroups.forEach(g => textObserver.observe(g.trigger));
+  } else {
+    scrollGroups.forEach(g => activateGroup(g, true));
+  }
 }
