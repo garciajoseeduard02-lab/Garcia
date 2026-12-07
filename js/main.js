@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ==========================================================================
-   01. HERO CANVAS: NEO-BLUE CONSTELLATION & PARTICLE MESH
+   01. HERO CANVAS: EMERALD-GREEN CONSTELLATION & PARTICLE MESH
    ========================================================================== */
 function initHeroCanvas() {
   const canvas = document.getElementById('hero-canvas');
@@ -95,9 +95,9 @@ function initHeroCanvas() {
 
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(0, 240, 255, ${p.alpha})`;
+      ctx.fillStyle = `rgba(16, 185, 129, ${p.alpha})`;
       ctx.shadowBlur = 8;
-      ctx.shadowColor = '#00f0ff';
+      ctx.shadowColor = '#10b981';
       ctx.fill();
       ctx.shadowBlur = 0;
 
@@ -113,7 +113,7 @@ function initHeroCanvas() {
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = `rgba(0, 240, 255, ${edgeAlpha})`;
+          ctx.strokeStyle = `rgba(16, 185, 129, ${edgeAlpha})`;
           ctx.lineWidth = 0.85;
           ctx.stroke();
         }
@@ -163,7 +163,7 @@ function initLabCanvas() {
         angle: Math.random() * Math.PI * 2,
         speed: Math.random() * 2 + 1,
         size: Math.random() * 2.5 + 1,
-        hue: Math.random() * 40 + 175, // 175-215 (Cyan to Neo Blue)
+        hue: Math.random() * 25 + 145, // 145-170 (Emerald Green)
         history: []
       });
     }
@@ -228,10 +228,10 @@ function initLabCanvas() {
       ripple.alpha = 1 - ripple.radius / ripple.maxRadius;
       ctx.beginPath();
       ctx.arc(ripple.x, ripple.y, ripple.radius, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(0, 240, 255, ${ripple.alpha * luminescence})`;
+      ctx.strokeStyle = `rgba(16, 185, 129, ${ripple.alpha * luminescence})`;
       ctx.lineWidth = 2;
       ctx.shadowBlur = 15;
-      ctx.shadowColor = '#00f0ff';
+      ctx.shadowColor = '#10b981';
       ctx.stroke();
       ctx.shadowBlur = 0;
 
@@ -257,16 +257,16 @@ function initLabCanvas() {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size * (luminescence * 0.8), 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${p.hue}, 100%, 65%, ${0.8 * luminescence})`;
+        ctx.fillStyle = `hsla(${p.hue}, 88%, 55%, ${0.8 * luminescence})`;
         ctx.shadowBlur = 10 * luminescence;
-        ctx.shadowColor = '#00f0ff';
+        ctx.shadowColor = '#10b981';
         ctx.fill();
         ctx.shadowBlur = 0;
       }
     } else if (mode === 'CYBER_MATRIX') {
       // Geometric Cybernetic Grid
       const step = 40;
-      ctx.strokeStyle = `rgba(0, 240, 255, ${0.12 * luminescence})`;
+      ctx.strokeStyle = `rgba(16, 185, 129, ${0.12 * luminescence})`;
       ctx.lineWidth = 1;
 
       for (let x = 0; x < width; x += step) {
@@ -277,7 +277,7 @@ function initLabCanvas() {
 
           ctx.beginPath();
           ctx.arc(nodeX, nodeY, 1.5, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(0, 240, 255, ${0.5 * luminescence})`;
+          ctx.fillStyle = `rgba(16, 185, 129, ${0.5 * luminescence})`;
           ctx.fill();
 
           if (x + step < width) {
@@ -312,17 +312,17 @@ function initLabCanvas() {
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
-        ctx.strokeStyle = `hsla(${180 + i * 2}, 100%, 65%, ${0.75 * luminescence})`;
+        ctx.strokeStyle = `hsla(${144 + (i % 24)}, 85%, 54%, ${0.75 * luminescence})`;
         ctx.lineWidth = 3;
         ctx.shadowBlur = 8;
-        ctx.shadowColor = '#00f0ff';
+        ctx.shadowColor = '#10b981';
         ctx.stroke();
         ctx.shadowBlur = 0;
       }
 
       ctx.beginPath();
       ctx.arc(centerX, centerY, radius * 0.85, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(0, 240, 255, ${0.4 * luminescence})`;
+      ctx.strokeStyle = `rgba(16, 185, 129, ${0.4 * luminescence})`;
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
@@ -683,7 +683,7 @@ function initAudioSynth() {
   soundToggle.addEventListener('click', () => {
     soundEnabled = !soundEnabled;
     soundToggle.textContent = soundEnabled ? 'AUDIO: [ON]' : 'AUDIO: [OFF]';
-    soundToggle.style.color = soundEnabled ? 'var(--neo-blue)' : 'var(--text-muted)';
+    soundToggle.style.color = soundEnabled ? 'var(--emerald-green)' : 'var(--text-muted)';
     if (soundEnabled) playTone(880, 0.08);
   });
 }
@@ -886,7 +886,7 @@ function initArtworkWidget() {
       e.stopPropagation();
       modelViewer.autoRotate = !modelViewer.autoRotate;
       orbitToggle.textContent = modelViewer.autoRotate ? 'AUTO: ON' : 'AUTO: OFF';
-      orbitToggle.style.background = modelViewer.autoRotate ? 'rgba(0, 240, 255, 0.12)' : 'rgba(255, 200, 0, 0.2)';
+      orbitToggle.style.background = modelViewer.autoRotate ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255, 200, 0, 0.2)';
       if (rotateBtn) {
         rotateBtn.textContent = modelViewer.autoRotate ? 'ROTATE: [ON]' : 'ROTATE: [OFF]';
         rotateBtn.classList.toggle('active', modelViewer.autoRotate);
@@ -1199,8 +1199,8 @@ function initVinylPlayer() {
         const y = h - barH - 4;
 
         eqCtx.fillStyle = isPlaying
-          ? `hsla(${184 + i * 1.4}, 100%, 60%, 0.88)`
-          : 'rgba(0, 240, 255, 0.24)';
+          ? `hsla(${146 + (i % 18) * 1.2}, 85%, 52%, 0.88)`
+          : 'rgba(16, 185, 129, 0.24)';
         eqCtx.fillRect(x, y, barW, barH);
       }
 
@@ -1735,7 +1735,7 @@ function initDragonFire() {
     // Glowing Throat Fire Core
     const throatGlow = ctx.createRadialGradient(28, 5, 1, 30, 5, 28);
     throatGlow.addColorStop(0, `rgba(255, 255, 255, ${0.75 + intensity * 0.25})`);
-    throatGlow.addColorStop(0.35, `rgba(0, 240, 255, ${0.65 + intensity * 0.35})`);
+    throatGlow.addColorStop(0.35, `rgba(16, 185, 129, ${0.65 + intensity * 0.35})`);
     throatGlow.addColorStop(1, 'rgba(107, 33, 168, 0)');
     ctx.fillStyle = throatGlow;
     ctx.beginPath();
@@ -1842,14 +1842,14 @@ function initDragonFire() {
 
     // Fierce Glowing Eye
     ctx.save();
-    ctx.shadowColor = '#00f0ff';
+    ctx.shadowColor = '#10b981';
     ctx.shadowBlur = 14;
     ctx.beginPath();
     ctx.moveTo(10, -8);
     ctx.quadraticCurveTo(18, -14, 26, -8);
     ctx.quadraticCurveTo(18, -3, 10, -8);
     ctx.closePath();
-    ctx.fillStyle = '#6cf7ff';
+    ctx.fillStyle = '#34d399';
     ctx.fill();
 
     ctx.beginPath();
@@ -1875,9 +1875,9 @@ function initDragonFire() {
     // 1. Continuous plasma flame core jet
     const jetGrad = ctx.createLinearGradient(mouthX, mouthY, endX, endY);
     jetGrad.addColorStop(0, `rgba(255, 255, 255, ${0.78 * intensity + 0.15})`);
-    jetGrad.addColorStop(0.2, `rgba(120, 245, 255, ${0.65 * intensity + 0.1})`);
-    jetGrad.addColorStop(0.55, `rgba(0, 175, 255, ${0.35 * intensity})`);
-    jetGrad.addColorStop(1, 'rgba(0, 60, 255, 0)');
+    jetGrad.addColorStop(0.2, `rgba(110, 231, 183, ${0.65 * intensity + 0.1})`);
+    jetGrad.addColorStop(0.55, `rgba(16, 185, 129, ${0.35 * intensity})`);
+    jetGrad.addColorStop(1, 'rgba(5, 150, 105, 0)');
 
     const nx = -Math.sin(fireAngle);
     const ny = Math.cos(fireAngle);
@@ -1913,17 +1913,17 @@ function initDragonFire() {
 
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
       if (progress < 0.22) {
-        g.addColorStop(0, `rgba(240, 253, 255, ${alpha})`);
-        g.addColorStop(0.45, `rgba(0, 238, 255, ${alpha * 0.85})`);
-        g.addColorStop(1, 'rgba(0, 120, 255, 0)');
+        g.addColorStop(0, `rgba(236, 253, 245, ${alpha})`);
+        g.addColorStop(0.45, `rgba(52, 211, 153, ${alpha * 0.85})`);
+        g.addColorStop(1, 'rgba(5, 150, 105, 0)');
       } else if (progress < 0.58) {
-        g.addColorStop(0, `rgba(60, 230, 255, ${alpha * 0.9})`);
-        g.addColorStop(0.5, `rgba(0, 130, 255, ${alpha * 0.6})`);
-        g.addColorStop(1, 'rgba(0, 45, 220, 0)');
+        g.addColorStop(0, `rgba(52, 211, 153, ${alpha * 0.9})`);
+        g.addColorStop(0.5, `rgba(16, 185, 129, ${alpha * 0.6})`);
+        g.addColorStop(1, 'rgba(4, 120, 87, 0)');
       } else {
-        g.addColorStop(0, `rgba(18, 105, 255, ${alpha * 0.7})`);
-        g.addColorStop(0.6, `rgba(12, 42, 190, ${alpha * 0.35})`);
-        g.addColorStop(1, 'rgba(5, 15, 90, 0)');
+        g.addColorStop(0, `rgba(5, 150, 105, ${alpha * 0.7})`);
+        g.addColorStop(0.6, `rgba(6, 95, 70, ${alpha * 0.35})`);
+        g.addColorStop(1, 'rgba(2, 44, 34, 0)');
       }
 
       ctx.fillStyle = g;
@@ -1932,7 +1932,7 @@ function initDragonFire() {
       ctx.fill();
     }
 
-    // 3. Flying blue fire sparks & embers
+    // 3. Flying emerald fire sparks & embers
     for (let i = sparkParticles.length - 1; i >= 0; i--) {
       const sp = sparkParticles[i];
       sp.life += 1;
@@ -1947,8 +1947,8 @@ function initDragonFire() {
 
       const alpha = (1 - progress) * 0.95;
       ctx.fillStyle = progress < 0.4
-        ? `rgba(210, 252, 255, ${alpha})`
-        : `rgba(0, 210, 255, ${alpha})`;
+        ? `rgba(167, 243, 208, ${alpha})`
+        : `rgba(16, 185, 129, ${alpha})`;
       ctx.beginPath();
       ctx.arc(sp.x, sp.y, sp.size * (1 - progress * 0.5), 0, Math.PI * 2);
       ctx.fill();
@@ -2154,7 +2154,11 @@ function initDemosHub() {
   }
 
   function openDemoWindowFromDoor(door) {
-    if (!windowsLayer) return;
+    if (!windowsLayer || !door) return;
+    const now = Date.now();
+    if (door._lastOpenedAt && now - door._lastOpenedAt < 250) return;
+    door._lastOpenedAt = now;
+
     const id = door.getAttribute('data-demo-id') || 'demo';
     const src = door.getAttribute('data-demo-src') || '';
     const title = door.getAttribute('data-demo-title') || 'Demo Image';
@@ -2228,36 +2232,60 @@ function initDemosHub() {
     });
   });
 
-  // Mouse drag rotation on the rotating doors stage
+  // Mouse drag rotation & reliable double-click/double-tap on the rotating doors stage
   if (stage) {
     let dragStartX = 0;
+    let dragStartY = 0;
     let dragStartAngle = 0;
     let lastClientX = 0;
     let didDrag = false;
+    let pointerCaptured = false;
+    let downDoor = null;
+    let lastTapTime = 0;
+    let lastTapDoor = null;
+    let lastTapX = 0;
+    let lastTapY = 0;
+
+    stage.addEventListener('dblclick', (e) => {
+      const door = e.target && e.target.closest ? e.target.closest('.revolving-door') : null;
+      if (door) {
+        e.preventDefault();
+        e.stopPropagation();
+        openDemoWindowFromDoor(door);
+      }
+    });
 
     stage.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       isMouseDragging = true;
       didDrag = false;
+      pointerCaptured = false;
       dragStartX = e.clientX;
+      dragStartY = e.clientY;
       lastClientX = e.clientX;
       dragStartAngle = currentAngle;
       dragVelocity = 0;
       targetAngle = null;
-      stage.classList.add('is-dragging');
-      if (stage.setPointerCapture) {
-        try { stage.setPointerCapture(e.pointerId); } catch (_) {}
-      }
+      downDoor = e.target && e.target.closest ? e.target.closest('.revolving-door') : null;
     });
 
     stage.addEventListener('pointermove', (e) => {
       if (!isMouseDragging) return;
       const totalDx = e.clientX - dragStartX;
-      if (Math.abs(totalDx) > 4) {
+      const totalDy = e.clientY - dragStartY;
+      if (!didDrag && Math.hypot(totalDx, totalDy) > 6) {
         didDrag = true;
+        stage.classList.add('is-dragging');
         if (isRotating) {
           isRotating = false;
           updateRotationUI();
+        }
+        // Only capture the pointer once an actual drag starts so simple clicks/dblclicks hit the door element
+        if (!pointerCaptured && stage.setPointerCapture) {
+          try {
+            stage.setPointerCapture(e.pointerId);
+            pointerCaptured = true;
+          } catch (_) {}
         }
       }
       if (didDrag) {
@@ -2272,8 +2300,29 @@ function initDemosHub() {
       if (!isMouseDragging) return;
       isMouseDragging = false;
       stage.classList.remove('is-dragging');
-      if (stage.releasePointerCapture && e && e.pointerId !== undefined) {
+      if (pointerCaptured && stage.releasePointerCapture && e && e.pointerId !== undefined) {
         try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      pointerCaptured = false;
+
+      if (e && e.type === 'pointerup' && !didDrag) {
+        const targetDoor = downDoor || (e.target && e.target.closest ? e.target.closest('.revolving-door') : null);
+        const now = Date.now();
+        if (
+          targetDoor &&
+          lastTapDoor === targetDoor &&
+          now - lastTapTime <= 450 &&
+          Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) <= 36
+        ) {
+          lastTapTime = 0;
+          lastTapDoor = null;
+          openDemoWindowFromDoor(targetDoor);
+          return;
+        }
+        lastTapTime = now;
+        lastTapDoor = targetDoor;
+        lastTapX = e.clientX;
+        lastTapY = e.clientY;
       }
     }
 
