@@ -379,142 +379,77 @@ a {
   }
 }
 
-/* ==========================================================================
-   HERO SECTION
+//* ==========================================================================
+   1. ALL WRITING IN YELLOW-GOLD
    ========================================================================== */
-.hero-section {
+:root {
+  --text-primary: #FFD700;
+  --text-secondary: #F5C518;
+  --text-muted: #D4AF37;
+  --emerald-green: #FFD700;
+  --emerald-bright: #FFE44D;
+}
+
+body,
+h1, h2, h3, h4, h5, h6,
+p, a, span, li, strong, em, label, button, input, small,
+.hero-title, .hero-subtitle, .hero-desc,
+.section-num, .project-title, .project-desc, .project-category,
+.project-link, .mono-tag, .mono-label, .metric-value, .metric-label,
+.door-header, .door-badge, .door-footer h3, .door-footer span,
+.nav-brand, .nav-links a, .nav-index, .nav-cta-btn, .filter-btn,
+.vinyl-now-playing h3, .vinyl-now-playing p, .vinyl-time,
+.vinyl-track-pill, .vinyl-ctrl-btn, .status-badge {
+  color: #FFD700 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75), 0 0 8px rgba(255, 215, 0, 0.25);
+}
+
+.accent-gradient {
+  background: linear-gradient(90deg, #FFF3A1, #FFD700, #D4AF37) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: #FFD700 !important;
+}
+
+/* ==========================================================================
+   2. DRAGON.PNG AT TOP OF WEBPAGE ONLY (DOES NOT CHANGE PAGE BACKGROUND)
+   ========================================================================== */
+#hero.hero-section {
   position: relative;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  padding: 8rem 0 5rem;
   overflow: hidden;
+  background-color: transparent !important;
 }
 
-.hero-content {
+#hero.hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("dragon.png");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  opacity: 0.72;
+  z-index: 0;
+  pointer-events: none;
+  /* Soft fade at bottom so red & black wave wallpaper continues cleanly below */
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 68%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 68%, rgba(0, 0, 0, 0) 100%);
+}
+
+#hero.hero-section > .container {
   position: relative;
-  z-index: 10;
-  max-width: 860px;
+  z-index: 2;
 }
 
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.35rem 0.85rem;
-  border-radius: 9999px;
-  background: rgba(14, 20, 32, 0.7);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  margin-bottom: 1.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-secondary);
+/* Blinking yellow-gold cursor for scroll typing */
+.scroll-type-active::after {
+  content: "_";
+  margin-left: 2px;
+  color: #FFD700;
+  animation: goldCursorBlink 0.65s steps(1) infinite;
 }
 
-.status-indicator {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--emerald-green);
-  box-shadow: 0 0 10px var(--emerald-green);
-  animation: pulse-glow 2s infinite ease-in-out;
-}
-
-@keyframes pulse-glow {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.85); }
-}
-
-.hero-title {
-  font-size: clamp(2.8rem, 7vw, 5.2rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
-  margin-bottom: 1.25rem;
-  color: var(--text-high);
-}
-
-.hero-title .accent-gradient {
-  background: linear-gradient(135deg, #ffffff 40%, var(--emerald-green) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.hero-subtitle {
-  font-family: var(--font-mono);
-  font-size: clamp(0.95rem, 2vw, 1.25rem);
-  color: var(--emerald-green);
-  letter-spacing: 0.06em;
-  margin-bottom: 1.75rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.hero-desc {
-  font-size: clamp(1.05rem, 2vw, 1.25rem);
-  color: var(--text-secondary);
-  line-height: 1.7;
-  max-width: 680px;
-  margin-bottom: 2.75rem;
-}
-
-.hero-desc strong {
-  color: var(--text-high);
-  font-weight: 500;
-}
-
-.hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  flex-wrap: wrap;
-  margin-bottom: 3.5rem;
-}
-
-.btn {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  padding: 0.85rem 1.75rem;
-  border-radius: 2px;
-  cursor: pointer;
-  letter-spacing: 0.06em;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  transition: all var(--transition-fast);
-  text-transform: uppercase;
-}
-
-.btn-primary {
-  background: var(--emerald-green);
-  color: var(--bg-deep);
-  border: 1px solid var(--emerald-green);
-  font-weight: 600;
-  box-shadow: var(--glow-neo);
-}
-
-.btn-primary:hover {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: var(--bg-deep);
-  box-shadow: 0 0 35px rgba(255, 255, 255, 0.4);
-  transform: translateY(-2px);
-}
-
-.btn-secondary {
-  background: rgba(14, 18, 28, 0.6);
-  color: var(--text-high);
-  border: 1px solid var(--border-medium);
-  backdrop-filter: blur(10px);
-}
-
-.btn-secondary:hover {
-  border-color: var(--emerald-green);
-  color: var(--emerald-green);
-  box-shadow: var(--glow-subtle);
-  transform: translateY(-2px);
+@keyframes goldCursorBlink {
+  50% { opacity: 0; }
 }
 
 /* Quick Metrics Bar */
