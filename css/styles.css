@@ -49,8 +49,12 @@
 /* ==========================================================================
    RED & BLACK MOVING WAVES WALLPAPER
    ========================================================================== */
-body, pane {background:url(/Users/Guest/Documents/GitHub/Garcia/Backgound image dragon);
-background-size: cover;
+   header {
+     background-image: url("/Users/Guest/Documents/GitHub/Garcia/Backgound image dragon");
+     background-size: cover;
+     background-position: center;
+     background-repeat: no-repeat;
+     min-height: 300px;
 }
 
 #red-wave-canvas {
